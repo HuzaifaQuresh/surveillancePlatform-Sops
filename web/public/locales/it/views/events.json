@@ -1,0 +1,63 @@
+{
+  "alerts": "Avvisi",
+  "detections": "Rilevamenti",
+  "motion": {
+    "label": "Movimenti",
+    "only": "Solo movimenti"
+  },
+  "empty": {
+    "alert": "Non ci sono avvisi da rivedere",
+    "detection": "Non ci sono rilevamenti da rivedere",
+    "motion": "Nessun dato di movimento trovato"
+  },
+  "newReviewItems": {
+    "label": "Visualizza i nuovi elementi da rivedere",
+    "button": "Nuovi elementi da rivedere"
+  },
+  "markTheseItemsAsReviewed": "Segna questi elementi come visti",
+  "markAsReviewed": "Segna come visto",
+  "documentTitle": "Rivedi - Frigate",
+  "allCameras": "Tutte le camere",
+  "timeline": "Cronologia",
+  "timeline.aria": "Seleziona la cronologia",
+  "events": {
+    "label": "Eventi",
+    "aria": "Seleziona eventi",
+    "noFoundForTimePeriod": "Nessun evento trovato per questo intervallo."
+  },
+  "recordings": {
+    "documentTitle": "Registrazioni - Frigate"
+  },
+  "calendarFilter": {
+    "last24Hours": "Ultime 24 ore"
+  },
+  "camera": "Telecamera",
+  "selected": "{{count}} selezionati",
+  "selected_one": "{{count}} selezionati",
+  "selected_other": "{{count}} selezionati",
+  "detected": "rilevato",
+  "suspiciousActivity": "Attività sospetta",
+  "threateningActivity": "Attività minacciosa",
+  "detail": {
+    "noDataFound": "Nessun dato dettagliato da rivedere",
+    "aria": "Attiva/disattiva la visualizzazione dettagliata",
+    "trackedObject_one": "{{count}} oggetto",
+    "trackedObject_other": "{{count}} oggetti",
+    "noObjectDetailData": "Non sono disponibili dati dettagliati sull'oggetto.",
+    "label": "Dettaglio",
+    "settings": "Impostazioni di visualizzazione dettagliata",
+    "alwaysExpandActive": {
+      "title": "Espandi sempre attivo",
+      "desc": "Espandere sempre i dettagli dell'oggetto dell'elemento di revisione attivo quando disponibili."
+    }
+  },
+  "objectTrack": {
+    "trackedPoint": "Punto tracciato",
+    "clickToSeek": "Premi per cercare in questo momento"
+  },
+  "zoomIn": "Ingrandisci",
+  "zoomOut": "Rimpicciolisci",
+  "normalActivity": "Normale",
+  "needsReview": "Necessita revisione",
+  "securityConcern": "Rischio per la sicurezza"
+}

@@ -1,0 +1,78 @@
+s6-rc: info: service s6rc-fdholder: starting
+s6-rc: info: service s6rc-oneshot-runner: starting
+s6-rc: info: service s6rc-oneshot-runner successfully started
+s6-rc: info: service fix-attrs: starting
+s6-rc: info: service s6rc-fdholder successfully started
+s6-rc: info: service fix-attrs successfully started
+s6-rc: info: service legacy-cont-init: starting
+s6-rc: info: service legacy-cont-init successfully started
+s6-rc: info: service prepare: starting
+s6-rc: info: service log-prepare: starting
+s6-rc: info: service log-prepare successfully started
+s6-rc: info: service nginx-log: starting
+s6-rc: info: service go2rtc-log: starting
+s6-rc: info: service frigate-log: starting
+s6-rc: info: service certsync-log: starting
+s6-rc: info: service go2rtc-log successfully started
+s6-rc: info: service nginx-log successfully started
+s6-rc: info: service frigate-log successfully started
+s6-rc: info: service certsync-log successfully started
+s6-rc: info: service prepare successfully started
+s6-rc: info: service go2rtc: starting
+s6-rc: info: service go2rtc successfully started
+s6-rc: info: service go2rtc-healthcheck: starting
+s6-rc: info: service frigate: starting
+s6-rc: info: service go2rtc-healthcheck successfully started
+s6-rc: info: service frigate successfully started
+s6-rc: info: service nginx: starting
+2026-01-19 04:59:26.266350505  [INFO] Starting NGINX...
+./run.user: line 63: /tmp/cache/homekit_config.json: No such file or directory
+2026-01-19 04:59:26.293694095  [INFO] No TLS certificate found. Generating a self signed certificate...
+2026-01-19 04:59:26.824612175  [INFO] Preparing new go2rtc config...
+2026-01-19 04:59:26.860193775  [INFO] Preparing Frigate...
+2026-01-19 04:59:27.271322730  [INFO] Starting Frigate...
+2026-01-19 04:59:27.277386586  [WARNING] Failed to convert HomeKit config to JSON, skipping cleanup
+2026-01-19 04:59:27.277692424  [INFO] Starting go2rtc...
+2026-01-19 04:59:27.642792222  04:59:27.642 INF go2rtc platform=linux/amd64 revision=df95ce3 version=1.9.10
+2026-01-19 04:59:27.642795821  04:59:27.642 INF config path=/config/go2rtc_homekit.yml
+2026-01-19 04:59:27.643566763  04:59:27.643 INF [rtsp] listen addr=:8554
+2026-01-19 04:59:27.643796916  04:59:27.643 INF [api] listen addr=:1984
+2026-01-19 04:59:27.644109552  04:59:27.644 INF [webrtc] listen addr=:8555
+2026-01-19 04:59:30.364482720  [INFO] Starting certsync...
+2026-01-19 04:59:30.837983779  127.0.0.1 - - [19/Jan/2026:04:59:30 +0000] "" 400 0 "-" "-" "-" request_time="0.000" upstream_response_time="-"
+2026-01-19 04:59:31.841044697  2026/01/19 04:59:31 [error] 224#224: *2 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: , request: "GET /api/version HTTP/1.1", subrequest: "/auth", upstream: "http://127.0.0.1:5001/auth", host: "127.0.0.1:5000"
+s6-rc: info: service nginx successfully started
+2026-01-19 04:59:31.841050296  2026/01/19 04:59:31 [error] 224#224: *2 auth request unexpected status: 502 while sending to client, client: 127.0.0.1, server: , request: "GET /api/version HTTP/1.1", host: "127.0.0.1:5000"
+s6-rc: info: service certsync: starting
+s6-rc: info: service certsync successfully started
+s6-rc: info: service legacy-services: starting
+s6-rc: info: service legacy-services successfully started
+2026-01-19 04:59:36.659069990  [2026-01-19 04:59:36] frigate.util.config            INFO    : Checking if frigate config needs migration...
+2026-01-19 04:59:36.666224134  [2026-01-19 04:59:36] frigate.util.config            INFO    : frigate config does not need migration...
+2026-01-19 04:59:36.719868566  [2026-01-19 04:59:36] frigate.util.services          WARNING : Did not detect hwaccel, using a GPU for accelerated video decoding is highly recommended
+2026-01-19 04:59:36.735671687  [2026-01-19 04:59:36] frigate.app                    INFO    : Starting Frigate (0.17.0-unknown)
+2026-01-19 04:59:36.740652464  [2026-01-19 04:59:36] frigate.app                    INFO    : Creating directory: /tmp/cache
+2026-01-19 04:59:36.825794864  [2026-01-19 04:59:36] peewee_migrate.logs            INFO    : Starting migrations
+2026-01-19 04:59:36.828896103  [2026-01-19 04:59:36] peewee_migrate.logs            INFO    : There is nothing to migrate
+2026-01-19 04:59:36.881623659  [2026-01-19 04:59:36] frigate.app                    INFO    : Recording process started: 490
+2026-01-19 04:59:36.948687097  2026/01/19 04:59:36 [error] 225#225: *4 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: , request: "GET /api/version HTTP/1.1", subrequest: "/auth", upstream: "http://127.0.0.1:5001/auth", host: "127.0.0.1:5000"
+2026-01-19 04:59:36.948693895  2026/01/19 04:59:36 [error] 225#225: *4 auth request unexpected status: 502 while sending to client, client: 127.0.0.1, server: , request: "GET /api/version HTTP/1.1", host: "127.0.0.1:5000"
+2026-01-19 04:59:36.962478512  [INFO] Starting go2rtc healthcheck service...
+2026-01-19 04:59:37.029613732  [2026-01-19 04:59:37] frigate.app                    INFO    : Review process started: 498
+2026-01-19 04:59:37.035607260  [2026-01-19 04:59:37] frigate.app                    INFO    : go2rtc process pid: 128
+2026-01-19 04:59:37.847336103  [2026-01-19 04:59:37] frigate.app                    INFO    : Embedding process started: 521
+2026-01-19 04:59:37.880273317  [2026-01-19 04:59:37] frigate.detectors              WARNING : CPU detectors are not recommended and should only be used for testing or for trial purposes.
+2026-01-19 04:59:37.882818892  INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+2026-01-19 04:59:37.988095650  [2026-01-19 04:59:37] frigate.app                    INFO    : Output process started: 565
+2026-01-19 04:59:38.063187817  [2026-01-19 04:59:38] frigate.camera.maintainer      INFO    : Camera processor started for name_of_your_camera: 627
+2026-01-19 04:59:38.156958498  [2026-01-19 04:59:38] frigate.camera.maintainer      INFO    : Capture process started for name_of_your_camera: 684
+2026-01-19 04:59:38.602726774  [2026-01-19 04:59:38] frigate.api.fastapi_app        INFO    : Starting FastAPI app
+2026-01-19 04:59:38.771211416  INFO:     Started server process [137]
+2026-01-19 04:59:38.771215515  INFO:     Waiting for application startup.
+2026-01-19 04:59:38.772353635  INFO:     Application startup complete.
+2026-01-19 04:59:38.773416574  [2026-01-19 04:59:38] frigate.api.fastapi_app        INFO    : FastAPI started
+2026-01-19 04:59:38.773674311  INFO:     Uvicorn running on http://127.0.0.1:5001 (Press CTRL+C to quit)
+2026-01-19 04:59:42.051537500  INFO:     127.0.0.1:59068 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 04:59:42.058138944  INFO:     127.0.0.1:0 - "GET /version HTTP/1.1" 200 OK
+2026-01-19 04:59:48.217362860  [2026-01-19 04:59:48] frigate.video                  ERROR   : name_of_your_camera: Unable to read frames from ffmpeg process.
+2026-01-19 04:59:48.217920529  [2026-01-19 04:59:48] frigate.video                  ERROR   : name_of_your_camera: ffmpeg process is not running. exiting capture thread...

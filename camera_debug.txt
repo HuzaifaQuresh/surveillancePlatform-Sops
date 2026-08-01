@@ -1,0 +1,150 @@
+2026-01-19 06:34:47.990693860  06:34:47.990 WRN [rtsp] error="streams: wrong user/pass" stream=hikvision_sub
+2026-01-19 06:34:47.990698916  06:34:47.990 WRN [rtsp] error="streams: wrong user/pass" stream=hikvision_main
+2026-01-19 06:34:47.992521057  [2026-01-19 06:34:47] frigate.video                  ERROR   : Hikvision_Cam: Unable to read frames from ffmpeg process.
+2026-01-19 06:34:47.993057500  [2026-01-19 06:34:47] frigate.video                  ERROR   : Hikvision_Cam: ffmpeg process is not running. exiting capture thread...
+2026-01-19 06:34:49.234477905  INFO:     127.0.0.1:55968 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:34:49.301842340  INFO:     172.17.0.1:0 - "GET /go2rtc/streams/hikvision_main HTTP/1.1" 500 Internal Server Error
+2026-01-19 06:34:49.302329223  172.17.0.1 - - [19/Jan/2026:06:34:49 +0000] "GET /api/go2rtc/streams/hikvision_main HTTP/1.1" 500 56 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.099" upstream_response_time="0.067"
+2026-01-19 06:34:51.608271112  INFO:     127.0.0.1:36806 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:34:51.613095333  INFO:     127.0.0.1:0 - "GET /version HTTP/1.1" 200 OK
+2026-01-19 06:34:51.926338697  127.0.0.1 - - [19/Jan/2026:06:34:51 +0000] "" 400 0 "-" "-" "-" request_time="0.000" upstream_response_time="-"
+2026-01-19 06:34:52.929767665  [2026-01-19 06:34:52] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 06:34:52.930722432  [2026-01-19 06:34:52] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 06:34:57.927224524  [2026-01-19 06:34:57] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 06:34:57.927868902  [2026-01-19 06:34:57] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 06:34:57.955578727  [2026-01-19 06:34:57] watchdog.Hikvision_Cam         ERROR   : Ffmpeg process crashed unexpectedly for Hikvision_Cam.
+2026-01-19 06:34:57.957313552  [2026-01-19 06:34:57] watchdog.Hikvision_Cam         ERROR   : The following ffmpeg logs include the last 100 lines prior to exit.
+2026-01-19 06:34:57.958972963  [2026-01-19 06:34:57] ffmpeg.Hikvision_Cam.detect    ERROR   : [rtsp @ 0x5e9688fcf080] method DESCRIBE failed: 404 Not Found
+2026-01-19 06:34:57.960639481  [2026-01-19 06:34:57] ffmpeg.Hikvision_Cam.detect    ERROR   : [in#0 @ 0x5e9688fced80] Error opening input: Server returned 404 Not Found
+2026-01-19 06:34:57.961766748  [2026-01-19 06:34:57] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input file rtsp://127.0.0.1:8554/hikvision_sub.
+2026-01-19 06:34:57.962750984  [2026-01-19 06:34:57] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input files: Server returned 404 Not Found
+2026-01-19 06:34:57.963755652  [2026-01-19 06:34:57] watchdog.Hikvision_Cam         INFO    : Restarting ffmpeg...
+2026-01-19 06:34:57.968822231  [2026-01-19 06:34:57] ffmpeg.Hikvision_Cam.record    ERROR   : [rtsp @ 0x627840ae7180] method DESCRIBE failed: 404 Not Found
+2026-01-19 06:34:57.969819397  [2026-01-19 06:34:57] ffmpeg.Hikvision_Cam.record    ERROR   : [in#0 @ 0x627840ae6e80] Error opening input: Server returned 404 Not Found
+2026-01-19 06:34:57.970714696  [2026-01-19 06:34:57] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input file rtsp://127.0.0.1:8554/hikvision_main.
+2026-01-19 06:34:57.971477229  [2026-01-19 06:34:57] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input files: Server returned 404 Not Found
+2026-01-19 06:34:57.972182412  [2026-01-19 06:34:57] watchdog.Hikvision_Cam         INFO    : Terminating the existing ffmpeg process...
+2026-01-19 06:34:57.972902500  [2026-01-19 06:34:57] watchdog.Hikvision_Cam         INFO    : Waiting for ffmpeg to exit gracefully...
+2026-01-19 06:34:57.997156395  06:34:57.997 WRN [rtsp] error="streams: wrong user/pass" stream=hikvision_sub
+2026-01-19 06:34:57.998650862  [2026-01-19 06:34:57] frigate.video                  ERROR   : Hikvision_Cam: Unable to read frames from ffmpeg process.
+2026-01-19 06:34:57.999143622  [2026-01-19 06:34:57] frigate.video                  ERROR   : Hikvision_Cam: ffmpeg process is not running. exiting capture thread...
+2026-01-19 06:34:58.005144193  06:34:58.005 WRN [rtsp] error="streams: wrong user/pass" stream=hikvision_main
+2026-01-19 06:35:02.934835913  [2026-01-19 06:35:02] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 06:35:02.936962541  [2026-01-19 06:35:02] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 06:35:06.725120487  INFO:     127.0.0.1:52592 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:35:06.730560206  INFO:     127.0.0.1:0 - "GET /version HTTP/1.1" 200 OK
+2026-01-19 06:35:07.928720610  [2026-01-19 06:35:07] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 06:35:07.929471511  [2026-01-19 06:35:07] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 06:35:07.975528520  [2026-01-19 06:35:07] watchdog.Hikvision_Cam         ERROR   : Ffmpeg process crashed unexpectedly for Hikvision_Cam.
+2026-01-19 06:35:07.976668540  [2026-01-19 06:35:07] watchdog.Hikvision_Cam         ERROR   : The following ffmpeg logs include the last 100 lines prior to exit.
+2026-01-19 06:35:07.977722089  [2026-01-19 06:35:07] ffmpeg.Hikvision_Cam.detect    ERROR   : [rtsp @ 0x5a1edf6e6080] method DESCRIBE failed: 404 Not Found
+2026-01-19 06:35:07.978957111  [2026-01-19 06:35:07] ffmpeg.Hikvision_Cam.detect    ERROR   : [in#0 @ 0x5a1edf6e5d80] Error opening input: Server returned 404 Not Found
+2026-01-19 06:35:07.980004844  [2026-01-19 06:35:07] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input file rtsp://127.0.0.1:8554/hikvision_sub.
+2026-01-19 06:35:07.981017484  [2026-01-19 06:35:07] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input files: Server returned 404 Not Found
+2026-01-19 06:35:07.981916704  [2026-01-19 06:35:07] watchdog.Hikvision_Cam         INFO    : Restarting ffmpeg...
+2026-01-19 06:35:07.985870325  [2026-01-19 06:35:07] ffmpeg.Hikvision_Cam.record    ERROR   : [rtsp @ 0x5b862638e180] method DESCRIBE failed: 404 Not Found
+2026-01-19 06:35:07.986904292  [2026-01-19 06:35:07] ffmpeg.Hikvision_Cam.record    ERROR   : [in#0 @ 0x5b862638de80] Error opening input: Server returned 404 Not Found
+2026-01-19 06:35:07.987767838  [2026-01-19 06:35:07] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input file rtsp://127.0.0.1:8554/hikvision_main.
+2026-01-19 06:35:07.988756825  [2026-01-19 06:35:07] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input files: Server returned 404 Not Found
+2026-01-19 06:35:07.989470307  [2026-01-19 06:35:07] watchdog.Hikvision_Cam         INFO    : Terminating the existing ffmpeg process...
+2026-01-19 06:35:07.990178845  [2026-01-19 06:35:07] watchdog.Hikvision_Cam         INFO    : Waiting for ffmpeg to exit gracefully...
+2026-01-19 06:35:08.015418949  06:35:08.015 WRN [rtsp] error="streams: wrong user/pass" stream=hikvision_sub
+2026-01-19 06:35:08.016927634  06:35:08.016 WRN [rtsp] error="streams: wrong user/pass" stream=hikvision_main
+2026-01-19 06:35:08.017107556  [2026-01-19 06:35:08] frigate.video                  ERROR   : Hikvision_Cam: Unable to read frames from ffmpeg process.
+2026-01-19 06:35:08.017592743  [2026-01-19 06:35:08] frigate.video                  ERROR   : Hikvision_Cam: ffmpeg process is not running. exiting capture thread...
+2026-01-19 06:35:12.932842760  [2026-01-19 06:35:12] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 06:35:12.934321005  [2026-01-19 06:35:12] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 06:35:17.992152778  [2026-01-19 06:35:17] watchdog.Hikvision_Cam         ERROR   : Ffmpeg process crashed unexpectedly for Hikvision_Cam.
+2026-01-19 06:35:17.992903776  [2026-01-19 06:35:17] watchdog.Hikvision_Cam         ERROR   : The following ffmpeg logs include the last 100 lines prior to exit.
+2026-01-19 06:35:17.993570727  [2026-01-19 06:35:17] ffmpeg.Hikvision_Cam.detect    ERROR   : [rtsp @ 0x5a104e241080] method DESCRIBE failed: 404 Not Found
+2026-01-19 06:35:17.994258229  [2026-01-19 06:35:17] ffmpeg.Hikvision_Cam.detect    ERROR   : [in#0 @ 0x5a104e240d80] Error opening input: Server returned 404 Not Found
+2026-01-19 06:35:17.994784131  [2026-01-19 06:35:17] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input file rtsp://127.0.0.1:8554/hikvision_sub.
+2026-01-19 06:35:17.995502751  [2026-01-19 06:35:17] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input files: Server returned 404 Not Found
+2026-01-19 06:35:17.996055021  [2026-01-19 06:35:17] watchdog.Hikvision_Cam         INFO    : Restarting ffmpeg...
+2026-01-19 06:35:17.998982817  [2026-01-19 06:35:17] ffmpeg.Hikvision_Cam.record    ERROR   : [rtsp @ 0x5d1960772180] method DESCRIBE failed: 404 Not Found
+2026-01-19 06:35:18.000214155  [2026-01-19 06:35:17] ffmpeg.Hikvision_Cam.record    ERROR   : [in#0 @ 0x5d1960771e80] Error opening input: Server returned 404 Not Found
+2026-01-19 06:35:18.002873233  [2026-01-19 06:35:17] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input file rtsp://127.0.0.1:8554/hikvision_main.
+2026-01-19 06:35:18.003134972  [2026-01-19 06:35:17] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input files: Server returned 404 Not Found
+2026-01-19 06:35:18.003323522  [2026-01-19 06:35:18] watchdog.Hikvision_Cam         INFO    : Terminating the existing ffmpeg process...
+2026-01-19 06:35:18.003588654  [2026-01-19 06:35:18] watchdog.Hikvision_Cam         INFO    : Waiting for ffmpeg to exit gracefully...
+2026-01-19 06:35:18.122738012  [2026-01-19 06:35:18] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 06:35:18.123403896  [2026-01-19 06:35:18] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 06:35:19.731824542  06:35:19.731 WRN [rtsp] error="streams: wrong user/pass" stream=hikvision_main
+2026-01-19 06:35:19.732059468  06:35:19.731 WRN [rtsp] error="streams: wrong user/pass" stream=hikvision_sub
+2026-01-19 06:35:19.738272878  [2026-01-19 06:35:19] frigate.video                  ERROR   : Hikvision_Cam: Unable to read frames from ffmpeg process.
+2026-01-19 06:35:19.739561062  [2026-01-19 06:35:19] frigate.video                  ERROR   : Hikvision_Cam: ffmpeg process is not running. exiting capture thread...
+2026-01-19 06:35:22.006939167  INFO:     127.0.0.1:46910 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:35:22.011283652  INFO:     127.0.0.1:0 - "GET /version HTTP/1.1" 200 OK
+2026-01-19 06:35:23.131377493  [2026-01-19 06:35:23] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 06:35:23.132801840  [2026-01-19 06:35:23] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 06:35:28.008335584  [2026-01-19 06:35:28] watchdog.Hikvision_Cam         ERROR   : Ffmpeg process crashed unexpectedly for Hikvision_Cam.
+2026-01-19 06:35:28.009739686  [2026-01-19 06:35:28] watchdog.Hikvision_Cam         ERROR   : The following ffmpeg logs include the last 100 lines prior to exit.
+2026-01-19 06:35:28.011047696  [2026-01-19 06:35:28] ffmpeg.Hikvision_Cam.detect    ERROR   : [rtsp @ 0x63a683eb7080] method DESCRIBE failed: 404 Not Found
+2026-01-19 06:35:28.012325356  [2026-01-19 06:35:28] ffmpeg.Hikvision_Cam.detect    ERROR   : [in#0 @ 0x63a683eb6d80] Error opening input: Server returned 404 Not Found
+2026-01-19 06:35:28.013335742  [2026-01-19 06:35:28] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input file rtsp://127.0.0.1:8554/hikvision_sub.
+2026-01-19 06:35:28.014570869  [2026-01-19 06:35:28] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input files: Server returned 404 Not Found
+2026-01-19 06:35:28.015509318  [2026-01-19 06:35:28] watchdog.Hikvision_Cam         INFO    : Restarting ffmpeg...
+2026-01-19 06:35:28.019527969  [2026-01-19 06:35:28] ffmpeg.Hikvision_Cam.record    ERROR   : [rtsp @ 0x5fa7d12a7180] method DESCRIBE failed: 404 Not Found
+2026-01-19 06:35:28.020348377  [2026-01-19 06:35:28] ffmpeg.Hikvision_Cam.record    ERROR   : [in#0 @ 0x5fa7d12a6e80] Error opening input: Server returned 404 Not Found
+2026-01-19 06:35:28.021148726  [2026-01-19 06:35:28] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input file rtsp://127.0.0.1:8554/hikvision_main.
+2026-01-19 06:35:28.021937312  [2026-01-19 06:35:28] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input files: Server returned 404 Not Found
+2026-01-19 06:35:28.022702690  [2026-01-19 06:35:28] watchdog.Hikvision_Cam         INFO    : Terminating the existing ffmpeg process...
+2026-01-19 06:35:28.023523307  [2026-01-19 06:35:28] watchdog.Hikvision_Cam         INFO    : Waiting for ffmpeg to exit gracefully...
+2026-01-19 06:35:28.071787666  06:35:28.071 WRN [rtsp] error="streams: wrong user/pass" stream=hikvision_sub
+2026-01-19 06:35:28.073782920  [2026-01-19 06:35:28] frigate.video                  ERROR   : Hikvision_Cam: Unable to read frames from ffmpeg process.
+2026-01-19 06:35:28.074394129  [2026-01-19 06:35:28] frigate.video                  ERROR   : Hikvision_Cam: ffmpeg process is not running. exiting capture thread...
+2026-01-19 06:35:28.077721442  06:35:28.077 WRN [rtsp] error="streams: wrong user/pass" stream=hikvision_main
+2026-01-19 06:35:28.123137059  [2026-01-19 06:35:28] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 06:35:28.123660999  [2026-01-19 06:35:28] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 06:35:33.132557362  [2026-01-19 06:35:33] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 06:35:33.134760432  [2026-01-19 06:35:33] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 06:35:34.920330139  INFO:     127.0.0.1:50166 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:35:34.972734237  INFO:     172.17.0.1:0 - "GET /go2rtc/streams/hikvision_main HTTP/1.1" 500 Internal Server Error
+2026-01-19 06:35:34.973044673  172.17.0.1 - - [19/Jan/2026:06:35:34 +0000] "GET /api/go2rtc/streams/hikvision_main HTTP/1.1" 500 56 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.060" upstream_response_time="0.053"
+2026-01-19 06:35:38.024255428  [2026-01-19 06:35:38] watchdog.Hikvision_Cam         ERROR   : Ffmpeg process crashed unexpectedly for Hikvision_Cam.
+2026-01-19 06:35:38.024909350  [2026-01-19 06:35:38] watchdog.Hikvision_Cam         ERROR   : The following ffmpeg logs include the last 100 lines prior to exit.
+2026-01-19 06:35:38.025424617  [2026-01-19 06:35:38] ffmpeg.Hikvision_Cam.detect    ERROR   : [rtsp @ 0x5f8f058d5080] method DESCRIBE failed: 404 Not Found
+2026-01-19 06:35:38.025849961  [2026-01-19 06:35:38] ffmpeg.Hikvision_Cam.detect    ERROR   : [in#0 @ 0x5f8f058d4d80] Error opening input: Server returned 404 Not Found
+2026-01-19 06:35:38.026304119  [2026-01-19 06:35:38] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input file rtsp://127.0.0.1:8554/hikvision_sub.
+2026-01-19 06:35:38.026715733  [2026-01-19 06:35:38] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input files: Server returned 404 Not Found
+2026-01-19 06:35:38.027128217  [2026-01-19 06:35:38] watchdog.Hikvision_Cam         INFO    : Restarting ffmpeg...
+2026-01-19 06:35:38.029909053  [2026-01-19 06:35:38] ffmpeg.Hikvision_Cam.record    ERROR   : [rtsp @ 0x57d4151f6180] method DESCRIBE failed: 404 Not Found
+2026-01-19 06:35:38.030602811  [2026-01-19 06:35:38] ffmpeg.Hikvision_Cam.record    ERROR   : [in#0 @ 0x57d4151f5e80] Error opening input: Server returned 404 Not Found
+2026-01-19 06:35:38.030942584  [2026-01-19 06:35:38] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input file rtsp://127.0.0.1:8554/hikvision_main.
+2026-01-19 06:35:38.031431357  [2026-01-19 06:35:38] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input files: Server returned 404 Not Found
+2026-01-19 06:35:38.031981433  [2026-01-19 06:35:38] watchdog.Hikvision_Cam         INFO    : Terminating the existing ffmpeg process...
+2026-01-19 06:35:38.032459474  [2026-01-19 06:35:38] watchdog.Hikvision_Cam         INFO    : Waiting for ffmpeg to exit gracefully...
+2026-01-19 06:35:38.044761577  INFO:     127.0.0.1:50176 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:35:38.048904113  INFO:     127.0.0.1:0 - "GET /version HTTP/1.1" 200 OK
+2026-01-19 06:35:38.082371508  06:35:38.082 WRN [rtsp] error="streams: wrong user/pass" stream=hikvision_main
+2026-01-19 06:35:38.086894814  06:35:38.086 WRN [rtsp] error="streams: wrong user/pass" stream=hikvision_sub
+2026-01-19 06:35:38.088210780  [2026-01-19 06:35:38] frigate.video                  ERROR   : Hikvision_Cam: Unable to read frames from ffmpeg process.
+2026-01-19 06:35:38.088643666  [2026-01-19 06:35:38] frigate.video                  ERROR   : Hikvision_Cam: ffmpeg process is not running. exiting capture thread...
+2026-01-19 06:35:39.094143347  [2026-01-19 06:35:39] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 06:35:39.095652695  [2026-01-19 06:35:39] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 06:35:44.087922962  [2026-01-19 06:35:44] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 06:35:44.088365771  [2026-01-19 06:35:44] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 06:35:48.035198856  [2026-01-19 06:35:48] watchdog.Hikvision_Cam         ERROR   : Ffmpeg process crashed unexpectedly for Hikvision_Cam.
+2026-01-19 06:35:48.036352399  [2026-01-19 06:35:48] watchdog.Hikvision_Cam         ERROR   : The following ffmpeg logs include the last 100 lines prior to exit.
+2026-01-19 06:35:48.037222357  [2026-01-19 06:35:48] ffmpeg.Hikvision_Cam.detect    ERROR   : [rtsp @ 0x55aaa15e2080] method DESCRIBE failed: 404 Not Found
+2026-01-19 06:35:48.038287525  [2026-01-19 06:35:48] ffmpeg.Hikvision_Cam.detect    ERROR   : [in#0 @ 0x55aaa15e1d80] Error opening input: Server returned 404 Not Found
+2026-01-19 06:35:48.039109286  [2026-01-19 06:35:48] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input file rtsp://127.0.0.1:8554/hikvision_sub.
+2026-01-19 06:35:48.040013364  [2026-01-19 06:35:48] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input files: Server returned 404 Not Found
+2026-01-19 06:35:48.040727640  [2026-01-19 06:35:48] watchdog.Hikvision_Cam         INFO    : Restarting ffmpeg...
+2026-01-19 06:35:48.043820783  [2026-01-19 06:35:48] ffmpeg.Hikvision_Cam.record    ERROR   : [rtsp @ 0x630858e2b180] method DESCRIBE failed: 404 Not Found
+2026-01-19 06:35:48.044683936  [2026-01-19 06:35:48] ffmpeg.Hikvision_Cam.record    ERROR   : [in#0 @ 0x630858e2ae80] Error opening input: Server returned 404 Not Found
+2026-01-19 06:35:48.045302005  [2026-01-19 06:35:48] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input file rtsp://127.0.0.1:8554/hikvision_main.
+2026-01-19 06:35:48.045942634  [2026-01-19 06:35:48] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input files: Server returned 404 Not Found
+2026-01-19 06:35:48.046607035  [2026-01-19 06:35:48] watchdog.Hikvision_Cam         INFO    : Terminating the existing ffmpeg process...
+2026-01-19 06:35:48.047190332  [2026-01-19 06:35:48] watchdog.Hikvision_Cam         INFO    : Waiting for ffmpeg to exit gracefully...
+2026-01-19 06:35:48.072472442  06:35:48.072 WRN [rtsp] error="streams: wrong user/pass" stream=hikvision_sub
+2026-01-19 06:35:48.074463035  [2026-01-19 06:35:48] frigate.video                  ERROR   : Hikvision_Cam: Unable to read frames from ffmpeg process.
+2026-01-19 06:35:48.075055841  [2026-01-19 06:35:48] frigate.video                  ERROR   : Hikvision_Cam: ffmpeg process is not running. exiting capture thread...
+2026-01-19 06:35:48.075884129  06:35:48.075 WRN [rtsp] error="streams: wrong user/pass" stream=hikvision_main
+2026-01-19 06:35:48.632642332  [2026-01-19 06:35:48] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 06:35:48.633172492  [2026-01-19 06:35:48] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 06:35:52.679507240  INFO:     127.0.0.1:36426 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:35:52.683898670  INFO:     127.0.0.1:0 - "GET /version HTTP/1.1" 200 OK
+2026-01-19 06:35:52.700584018  127.0.0.1 - - [19/Jan/2026:06:35:52 +0000] "" 400 0 "-" "-" "-" request_time="0.000" upstream_response_time="-"
+2026-01-19 06:35:53.643314165  [2026-01-19 06:35:53] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 06:35:53.645464212  [2026-01-19 06:35:53] frigate.record.maintainer      ERROR   : 'sms'

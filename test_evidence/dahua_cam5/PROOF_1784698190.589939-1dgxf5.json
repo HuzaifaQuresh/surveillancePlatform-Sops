@@ -1,0 +1,52 @@
+﻿{
+    "id":  "1784698190.589939-1dgxf5",
+    "camera":  "dahua_cam5",
+    "start_time":  1784698190.589939,
+    "end_time":  1784698216.680225,
+    "severity":  "loitering",
+    "thumb_path":  "/media/frigate/clips/review/thumb-dahua_cam5-1784698190.589939-1dgxf5.webp",
+    "data":  {
+                 "detections":  [
+                                    "1784698184.378591-stg3v5"
+                                ],
+                 "objects":  [
+                                 "person"
+                             ],
+                 "verified_objects":  [
+
+                                      ],
+                 "sub_labels":  [
+
+                                ],
+                 "zones":  [
+                               "outside_cam"
+                           ],
+                 "audio":  [
+
+                           ],
+                 "thumb_time":  1784698190.923756,
+                 "metadata":  {
+                                  "module":  "loitering",
+                                  "zone":  "outside_cam",
+                                  "dwell_seconds":  5.0,
+                                  "risk_score":  0.76,
+                                  "alert_level":  "elevated",
+                                  "reason_codes":  [
+                                                       "dwell_met",
+                                                       "zone_monitored",
+                                                       "active_presence",
+                                                       "confidence_ok",
+                                                       "stable_track",
+                                                       "after_hours"
+                                                   ],
+                                  "verified":  true,
+                                  "after_hours":  true,
+                                  "identity":  "unknown",
+                                  "adaptive_busy":  false,
+                                  "potential_threat_level":  1,
+                                  "title":  "Loitering [elevated] in outside_cam",
+                                  "scene":  "dwell_met, zone_monitored, active_presence, confidence_ok, stable_track, after_hours"
+                              }
+             },
+    "has_been_reviewed":  false
+}

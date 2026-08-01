@@ -1,0 +1,9 @@
+{
+    "type": "new",
+    "after": {
+        "id": "test_event_car",
+        "camera": "Hikvision_Cam",
+        "label": "car",
+        "score": 0.98
+    }
+}

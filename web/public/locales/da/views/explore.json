@@ -1,0 +1,29 @@
+{
+  "documentTitle": "Udforsk - Frigate",
+  "generativeAI": "Generativ AI",
+  "type": {
+    "details": "detaljer",
+    "video": "video"
+  },
+  "objectLifecycle": {
+    "lifecycleItemDesc": {
+      "active": "{{label}} blev aktiv"
+    }
+  },
+  "exploreIsUnavailable": {
+    "embeddingsReindexing": {
+      "startingUp": "Starter…",
+      "estimatedTime": "Estimeret tid tilbage:",
+      "context": "Udforsk kan bruges, når genindekseringen af de sporede objektindlejringer er fuldført.",
+      "finishingShortly": "Afsluttes om lidt",
+      "step": {
+        "thumbnailsEmbedded": "Miniaturer indlejret: "
+      }
+    },
+    "title": "Udforsk er ikke tilgængelig"
+  },
+  "exploreMore": "Udforsk flere {{label}}-objekter",
+  "details": {
+    "timestamp": "Tidsstempel"
+  }
+}

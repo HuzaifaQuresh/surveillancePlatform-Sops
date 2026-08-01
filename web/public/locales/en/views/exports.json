@@ -1,0 +1,23 @@
+{
+  "documentTitle": "Export - SMS-Surveillance",
+  "search": "Search",
+  "noExports": "No exports found",
+  "deleteExport": "Delete Export",
+  "deleteExport.desc": "Are you sure you want to delete {{exportName}}?",
+  "editExport": {
+    "title": "Rename Export",
+    "desc": "Enter a new name for this export.",
+    "saveExport": "Save Export"
+  },
+  "tooltip": {
+    "shareExport": "Share export",
+    "downloadVideo": "Download video",
+    "editName": "Edit name",
+    "deleteExport": "Delete export"
+  },
+  "toast": {
+    "error": {
+      "renameExportFailed": "Failed to rename export: {{errorMessage}}"
+    }
+  }
+}

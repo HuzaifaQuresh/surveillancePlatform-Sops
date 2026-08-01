@@ -1,0 +1,22 @@
+{
+  "cameras": {
+    "camera3": {
+      "zones": {
+        "entrance": [
+          [100, 100],
+          [500, 100],
+          [500, 400],
+          [100, 400]
+        ]
+      },
+      "loitering_threshold_seconds": 10
+    }
+  },
+  "default_loitering_threshold_seconds": 15,
+  "cooldown_seconds": 30,
+  "notification": {
+    "console_log": true,
+    "email_enabled": false,
+    "sms_enabled": false
+  }
+}

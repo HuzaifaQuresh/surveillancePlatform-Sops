@@ -1,0 +1,16 @@
+{
+  "alerts": "Alarmer",
+  "detections": "Detekteringer",
+  "motion": {
+    "label": "Bevægelse",
+    "only": "Kun bevægelse"
+  },
+  "allCameras": "Alle kameraer",
+  "timeline": "Tidslinje",
+  "camera": "Kamera",
+  "empty": {
+    "alert": "Der er ingen advarsler at gennemgå",
+    "detection": "Der er ingen registreringer at gennemgå",
+    "motion": "Ingen bevægelsesdata fundet"
+  }
+}

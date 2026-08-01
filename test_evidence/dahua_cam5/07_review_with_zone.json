@@ -1,0 +1,34 @@
+﻿{
+    "id":  "1784631745.607381-h3n1mw",
+    "camera":  "dahua_cam5",
+    "start_time":  1784631745.607381,
+    "end_time":  1784631787.076305,
+    "severity":  "alert",
+    "thumb_path":  "/media/frigate/clips/review/thumb-dahua_cam5-1784631745.607381-h3n1mw.webp",
+    "data":  {
+                 "detections":  [
+                                    "1784631711.034059-wtqhco",
+                                    "1784631773.888776-hpti4c"
+                                ],
+                 "objects":  [
+                                 "person-verified",
+                                 "person-verified"
+                             ],
+                 "verified_objects":  [
+                                          "person-verified",
+                                          "person-verified"
+                                      ],
+                 "sub_labels":  [
+                                    "Muhammad_Huzaifa"
+                                ],
+                 "zones":  [
+                               "outside_cam"
+                           ],
+                 "audio":  [
+
+                           ],
+                 "thumb_time":  1784631745.639056,
+                 "metadata":  null
+             },
+    "has_been_reviewed":  false
+}

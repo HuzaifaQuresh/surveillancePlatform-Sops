@@ -1,0 +1,12 @@
+2026-01-28 04:43:38,201 - __main__ - INFO - Starting Frigate Notification Service...
+2026-01-28 04:43:38,202 - __main__ - INFO - MQTT Broker: mqtt:1883
+2026-01-28 04:43:38,202 - __main__ - INFO - Watching for objects: ['knife', 'weapons', 'person', 'car']
+2026-01-28 04:43:38,203 - __main__ - INFO - Email notifications: Enabled
+2026-01-28 04:43:38,203 - __main__ - INFO - SMS notifications: Disabled
+2026-01-28 04:43:38,204 - __main__ - INFO - WhatsApp notifications: Disabled
+2026-01-28 04:43:38,206 - __main__ - INFO - Notification service is running. Press Ctrl+C to stop.
+2026-01-28 04:43:38,208 - __main__ - INFO - Connected to MQTT broker successfully
+2026-01-28 04:43:38,228 - __main__ - INFO - Subscribed to frigate/events
+2026-01-28 04:43:53,426 - __main__ - INFO - 🚨 ALERT: car detected on Hikvision_Cam (confidence: 98.00%)
+2026-01-28 04:43:53,483 - __main__ - INFO - ✅ ALERT TRIGGERED: CAR on Hikvision_Cam. Sending notifications...
+2026-01-28 04:43:53,491 - __main__ - ERROR - ❌ EMAIL ALERTS FAILED: SMTP_PASSWORD is not set in .env file. Please check 'd:\sms-vision-ai-surveillance-dev\.env'

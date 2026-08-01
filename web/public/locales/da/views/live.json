@@ -1,0 +1,21 @@
+{
+  "documentTitle": "Live - Frigate",
+  "documentTitle.withCamera": "{{camera}} - Live - Frigate",
+  "twoWayTalk": {
+    "enable": "Aktivér tovejskommunikation",
+    "disable": "Deaktiver tovejskommunikation"
+  },
+  "cameraAudio": {
+    "enable": "Aktivér kameralyd",
+    "disable": "Deaktivér kamera lyd"
+  },
+  "lowBandwidthMode": "Lavbåndbredde-tilstand",
+  "ptz": {
+    "move": {
+      "clickMove": {
+        "label": "Klik i billedrammen for at centrere kameraet",
+        "enable": "Aktivér klik for at flytte"
+      }
+    }
+  }
+}

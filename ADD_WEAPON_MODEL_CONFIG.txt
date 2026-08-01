@@ -1,0 +1,27 @@
+X# 🔫 Weapon Detection Configuration
+
+# 1. Train your model first!
+#    Run: python train_custom_model.py
+#    It will create: best.tflite (or best.onnx)
+
+# 2. Copy the model file
+#    Move 'best.tflite' to: d:\sms-vision-ai-surveillance-dev\config\model.tflite
+
+# 3. Copy/Paste this into config/config.yaml:
+
+model:
+  path: /config/model.tflite  # Path to your trained model
+  width: 320 # Match your training size (default 320 or 640)
+  height: 320
+  input_tensor: serving_default_images:0
+  output_tensor: StatefulPartitionedCall:0
+  labelmap:
+    0: gun
+    1: knife
+    2: person
+
+objects:
+  track:
+    - person
+    - gun   # <--- Add this
+    - knife

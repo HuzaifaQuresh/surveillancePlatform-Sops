@@ -1,0 +1,96 @@
+s6-rc: info: service s6rc-fdholder: starting
+s6-rc: info: service s6rc-oneshot-runner: starting
+s6-rc: info: service s6rc-oneshot-runner successfully started
+s6-rc: info: service fix-attrs: starting
+s6-rc: info: service s6rc-fdholder successfully started
+s6-rc: info: service fix-attrs successfully started
+s6-rc: info: service legacy-cont-init: starting
+s6-rc: info: service legacy-cont-init successfully started
+s6-rc: info: service prepare: starting
+s6-rc: info: service log-prepare: starting
+s6-rc: info: service log-prepare successfully started
+s6-rc: info: service nginx-log: starting
+s6-rc: info: service go2rtc-log: starting
+s6-rc: info: service frigate-log: starting
+s6-rc: info: service certsync-log: starting
+s6-rc: info: service go2rtc-log successfully started
+s6-rc: info: service nginx-log successfully started
+s6-rc: info: service frigate-log successfully started
+s6-rc: info: service certsync-log successfully started
+s6-rc: info: service prepare successfully started
+s6-rc: info: service go2rtc: starting
+2026-01-19 04:56:11.839092484  [INFO] Starting NGINX...
+s6-rc: info: service go2rtc successfully started
+s6-rc: info: service go2rtc-healthcheck: starting
+s6-rc: info: service frigate: starting
+s6-rc: info: service go2rtc-healthcheck successfully started
+s6-rc: info: service frigate successfully started
+s6-rc: info: service nginx: starting
+./run.user: line 63: /tmp/cache/homekit_config.json: No such file or directory
+s6-rc: info: service nginx successfully started
+s6-rc: info: service certsync: starting
+s6-rc: info: service certsync successfully started
+s6-rc: info: service legacy-services: starting
+2026-01-19 04:56:11.850059806  [INFO] No TLS certificate found. Generating a self signed certificate...
+s6-rc: info: service legacy-services successfully started
+2026-01-19 04:56:12.254802528  [INFO] Preparing new go2rtc config...
+2026-01-19 04:56:12.059437415  [INFO] Preparing Frigate...
+2026-01-19 04:56:13.009930768  [WARNING] Failed to convert HomeKit config to JSON, skipping cleanup
+2026-01-19 04:56:13.010291281  [INFO] Starting go2rtc...
+2026-01-19 04:56:13.133656168  [INFO] Starting Frigate...
+2026-01-19 04:56:13.384938556  04:56:13.384 INF go2rtc platform=linux/amd64 revision=df95ce3 version=1.9.10
+2026-01-19 04:56:13.384942664  04:56:13.384 INF config path=/config/go2rtc_homekit.yml
+2026-01-19 04:56:13.385644485  04:56:13.385 INF [rtsp] listen addr=:8554
+2026-01-19 04:56:13.385849155  04:56:13.385 INF [api] listen addr=:1984
+2026-01-19 04:56:13.386125965  04:56:13.386 INF [webrtc] listen addr=:8555
+2026-01-19 04:56:15.118248504  [INFO] Starting certsync...
+2026-01-19 04:56:15.492076335  127.0.0.1 - - [19/Jan/2026:04:56:15 +0000] "" 400 0 "-" "-" "-" request_time="0.000" upstream_response_time="-"
+2026-01-19 04:56:17.032965418  2026/01/19 04:56:17 [error] 223#223: *2 connect() failed (111: Connection refused) while connecting to upstream, client: 127.0.0.1, server: , request: "GET /api/version HTTP/1.1", subrequest: "/auth", upstream: "http://127.0.0.1:5001/auth", host: "127.0.0.1:5000"
+2026-01-19 04:56:17.033028105  2026/01/19 04:56:17 [error] 223#223: *2 auth request unexpected status: 502 while sending to client, client: 127.0.0.1, server: , request: "GET /api/version HTTP/1.1", host: "127.0.0.1:5000"
+2026-01-19 04:56:17.565540996  [2026-01-19 04:56:17] frigate.util.config            INFO    : Checking if frigate config needs migration...
+2026-01-19 04:56:17.571155792  [2026-01-19 04:56:17] frigate.util.config            INFO    : frigate config does not need migration...
+2026-01-19 04:56:17.609558926  [2026-01-19 04:56:17] frigate.util.services          WARNING : Did not detect hwaccel, using a GPU for accelerated video decoding is highly recommended
+2026-01-19 04:56:17.620769914  [2026-01-19 04:56:17] frigate.app                    INFO    : Starting Frigate (0.17.0-unknown)
+2026-01-19 04:56:17.623427880  [2026-01-19 04:56:17] frigate.app                    INFO    : Creating directory: /tmp/cache
+2026-01-19 04:56:17.671486008  [2026-01-19 04:56:17] peewee_migrate.logs            INFO    : Starting migrations
+2026-01-19 04:56:17.673344165  [2026-01-19 04:56:17] peewee_migrate.logs            INFO    : There is nothing to migrate
+2026-01-19 04:56:17.697405993  [2026-01-19 04:56:17] frigate.app                    INFO    : Recording process started: 490
+2026-01-19 04:56:17.716303473  [2026-01-19 04:56:17] frigate.app                    INFO    : Review process started: 492
+2026-01-19 04:56:17.719162789  [2026-01-19 04:56:17] frigate.app                    INFO    : go2rtc process pid: 128
+2026-01-19 04:56:18.015036837  [2026-01-19 04:56:18] frigate.app                    INFO    : Embedding process started: 513
+2026-01-19 04:56:18.040162878  [2026-01-19 04:56:18] frigate.detectors              WARNING : CPU detectors are not recommended and should only be used for testing or for trial purposes.
+2026-01-19 04:56:18.041974936  INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+2026-01-19 04:56:18.062762100  [2026-01-19 04:56:18] frigate.app                    INFO    : Output process started: 555
+2026-01-19 04:56:18.130720975  [2026-01-19 04:56:18] frigate.camera.maintainer      INFO    : Camera processor started for name_of_your_camera: 617
+2026-01-19 04:56:18.209531578  [2026-01-19 04:56:18] frigate.camera.maintainer      INFO    : Capture process started for name_of_your_camera: 676
+2026-01-19 04:56:18.952695141  [2026-01-19 04:56:18] frigate.api.fastapi_app        INFO    : Starting FastAPI app
+2026-01-19 04:56:19.366722133  [2026-01-19 04:56:19] frigate.api.fastapi_app        INFO    : FastAPI started
+2026-01-19 04:56:22.138857365  [INFO] Starting go2rtc healthcheck service...
+2026-01-19 04:56:28.238349657  [2026-01-19 04:56:28] frigate.video                  ERROR   : name_of_your_camera: Unable to read frames from ffmpeg process.
+2026-01-19 04:56:28.239181599  [2026-01-19 04:56:28] frigate.video                  ERROR   : name_of_your_camera: ffmpeg process is not running. exiting capture thread...
+2026-01-19 04:56:38.217606642  [2026-01-19 04:56:38] watchdog.name_of_your_camera   ERROR   : Ffmpeg process crashed unexpectedly for name_of_your_camera.
+2026-01-19 04:56:38.218674454  [2026-01-19 04:56:38] watchdog.name_of_your_camera   ERROR   : The following ffmpeg logs include the last 100 lines prior to exit.
+2026-01-19 04:56:38.219798227  [2026-01-19 04:56:38] ffmpeg.name_of_your_camera.detect ERROR   : [tcp @ 0x5f1788541280] Connection to tcp://10.0.10.10:554?timeout=10000000 failed: Connection timed out
+2026-01-19 04:56:38.220538099  [2026-01-19 04:56:38] ffmpeg.name_of_your_camera.detect ERROR   : [in#0 @ 0x5f178853fd80] Error opening input: Connection timed out
+2026-01-19 04:56:38.221582140  [2026-01-19 04:56:38] ffmpeg.name_of_your_camera.detect ERROR   : Error opening input file rtsp://10.0.10.10:554/rtsp.
+2026-01-19 04:56:38.222711856  [2026-01-19 04:56:38] ffmpeg.name_of_your_camera.detect ERROR   : Error opening input files: Connection timed out
+2026-01-19 04:56:38.223701026  [2026-01-19 04:56:38] watchdog.name_of_your_camera   INFO    : Restarting ffmpeg...
+2026-01-19 04:56:49.241029223  [2026-01-19 04:56:49] frigate.video                  ERROR   : name_of_your_camera: Unable to read frames from ffmpeg process.
+2026-01-19 04:56:49.241811408  [2026-01-19 04:56:49] frigate.video                  ERROR   : name_of_your_camera: ffmpeg process is not running. exiting capture thread...
+2026-01-19 04:56:58.229792959  [2026-01-19 04:56:58] watchdog.name_of_your_camera   ERROR   : Ffmpeg process crashed unexpectedly for name_of_your_camera.
+2026-01-19 04:56:58.230642883  [2026-01-19 04:56:58] watchdog.name_of_your_camera   ERROR   : The following ffmpeg logs include the last 100 lines prior to exit.
+2026-01-19 04:56:58.231635377  [2026-01-19 04:56:58] ffmpeg.name_of_your_camera.detect ERROR   : [tcp @ 0x5bf4516fa280] Connection to tcp://10.0.10.10:554?timeout=10000000 failed: Connection timed out
+2026-01-19 04:56:58.232429013  [2026-01-19 04:56:58] ffmpeg.name_of_your_camera.detect ERROR   : [in#0 @ 0x5bf4516f8d80] Error opening input: Connection timed out
+2026-01-19 04:56:58.233277537  [2026-01-19 04:56:58] ffmpeg.name_of_your_camera.detect ERROR   : Error opening input file rtsp://10.0.10.10:554/rtsp.
+2026-01-19 04:56:58.234415602  [2026-01-19 04:56:58] ffmpeg.name_of_your_camera.detect ERROR   : Error opening input files: Connection timed out
+2026-01-19 04:56:58.235661344  [2026-01-19 04:56:58] watchdog.name_of_your_camera   INFO    : Restarting ffmpeg...
+2026-01-19 04:57:08.268724101  [2026-01-19 04:57:08] frigate.video                  ERROR   : name_of_your_camera: Unable to read frames from ffmpeg process.
+2026-01-19 04:57:08.269393642  [2026-01-19 04:57:08] frigate.video                  ERROR   : name_of_your_camera: ffmpeg process is not running. exiting capture thread...
+2026-01-19 04:57:17.465901373  127.0.0.1 - - [19/Jan/2026:04:57:17 +0000] "" 400 0 "-" "-" "-" request_time="0.000" upstream_response_time="-"
+2026-01-19 04:57:18.240267329  [2026-01-19 04:57:18] watchdog.name_of_your_camera   ERROR   : Ffmpeg process crashed unexpectedly for name_of_your_camera.
+2026-01-19 04:57:18.240932194  [2026-01-19 04:57:18] watchdog.name_of_your_camera   ERROR   : The following ffmpeg logs include the last 100 lines prior to exit.
+2026-01-19 04:57:18.241754905  [2026-01-19 04:57:18] ffmpeg.name_of_your_camera.detect ERROR   : [tcp @ 0x63c53b446280] Connection to tcp://10.0.10.10:554?timeout=10000000 failed: Connection timed out
+2026-01-19 04:57:18.242433323  [2026-01-19 04:57:18] ffmpeg.name_of_your_camera.detect ERROR   : [in#0 @ 0x63c53b444d80] Error opening input: Connection timed out
+2026-01-19 04:57:18.242818969  [2026-01-19 04:57:18] ffmpeg.name_of_your_camera.detect ERROR   : Error opening input file rtsp://10.0.10.10:554/rtsp.
+2026-01-19 04:57:18.243363955  [2026-01-19 04:57:18] ffmpeg.name_of_your_camera.detect ERROR   : Error opening input files: Connection timed out
+2026-01-19 04:57:18.243799227  [2026-01-19 04:57:18] watchdog.name_of_your_camera   INFO    : Restarting ffmpeg...

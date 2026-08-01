@@ -1,0 +1,150 @@
+2026-01-19 06:05:52.263906594  INFO:     127.0.0.1:47644 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:52.282480852  INFO:     127.0.0.1:47654 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:52.286310893  INFO:     172.17.0.1:0 - "GET /config HTTP/1.1" 200 OK
+2026-01-19 06:05:52.286965728  INFO:     172.17.0.1:0 - "GET /profile HTTP/1.1" 200 OK
+2026-01-19 06:05:52.287769500  172.17.0.1 - - [19/Jan/2026:06:05:52 +0000] "GET /api/config HTTP/1.1" 200 10864 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.036" upstream_response_time="0.024"
+2026-01-19 06:05:52.287824902  172.17.0.1 - - [19/Jan/2026:06:05:52 +0000] "GET /api/profile HTTP/1.1" 200 60 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.035" upstream_response_time="0.024"
+2026-01-19 06:05:52.288281220  INFO:     127.0.0.1:47668 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:52.288905588  INFO:     172.17.0.1:0 - "GET /stats HTTP/1.1" 200 OK
+2026-01-19 06:05:52.297268147  INFO:     127.0.0.1:47680 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:52.303869570  INFO:     172.17.0.1:0 - "GET /profile HTTP/1.1" 200 OK
+2026-01-19 06:05:52.304389343  172.17.0.1 - - [19/Jan/2026:06:05:52 +0000] "GET /api/profile HTTP/1.1" 200 60 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.015" upstream_response_time="0.007"
+2026-01-19 06:05:52.338220797  INFO:     127.0.0.1:47692 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:52.345891554  INFO:     172.17.0.1:0 - "GET /config/raw HTTP/1.1" 200 OK
+2026-01-19 06:05:52.346369217  172.17.0.1 - - [19/Jan/2026:06:05:52 +0000] "GET /api/config/raw HTTP/1.1" 200 1335 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.015" upstream_response_time="0.008"
+2026-01-19 06:05:52.371110993  INFO:     127.0.0.1:47698 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:52.435943043  INFO:     172.17.0.1:0 - "POST /config/save?save_option=saveonly HTTP/1.1" 400 Bad Request
+2026-01-19 06:05:52.436284869  172.17.0.1 - - [19/Jan/2026:06:05:52 +0000] "POST /api/config/save?save_option=saveonly HTTP/1.1" 400 237 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.071" upstream_response_time="0.027"
+2026-01-19 06:05:52.443536372  INFO:     127.0.0.1:47712 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:52.443958827  172.17.0.1 - - [19/Jan/2026:06:05:52 +0000] "GET /api/config/schema.json HTTP/1.1" 200 62110 "http://localhost:5001/assets/yaml.worker.bundle.js" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.006" upstream_response_time="-"
+2026-01-19 06:05:52.915698039  172.17.0.1 - - [19/Jan/2026:06:05:52 +0000] "GET / HTTP/1.1" 200 2635 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.000" upstream_response_time="-"
+2026-01-19 06:05:52.923152135  172.17.0.1 - - [19/Jan/2026:06:05:52 +0000] "GET /ws HTTP/1.1" 101 248 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.654" upstream_response_time="0.635"
+2026-01-19 06:05:52.987639933  INFO:     127.0.0.1:47732 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:52.987967205  INFO:     127.0.0.1:47728 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:52.988229760  INFO:     127.0.0.1:47740 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:52.988880519  172.17.0.1 - - [19/Jan/2026:06:05:52 +0000] "GET /images/android-chrome-192x192.png HTTP/1.1" 200 9201 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.000" upstream_response_time="-"
+2026-01-19 06:05:53.001641213  INFO:     172.17.0.1:0 - "GET /profile HTTP/1.1" 200 OK
+2026-01-19 06:05:53.001857971  INFO:     172.17.0.1:0 - "GET /config HTTP/1.1" 200 OK
+2026-01-19 06:05:53.001979740  INFO:     127.0.0.1:47754 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.002520859  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/config HTTP/1.1" 200 10864 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.025" upstream_response_time="0.014"
+2026-01-19 06:05:53.002598869  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/profile HTTP/1.1" 200 60 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.025" upstream_response_time="0.014"
+2026-01-19 06:05:53.012048809  INFO:     127.0.0.1:47762 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.019111497  INFO:     172.17.0.1:0 - "GET /profile HTTP/1.1" 200 OK
+2026-01-19 06:05:53.019487089  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/profile HTTP/1.1" 200 60 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.016" upstream_response_time="0.007"
+2026-01-19 06:05:53.041947178  INFO:     127.0.0.1:47770 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.049668583  INFO:     172.17.0.1:0 - "GET /config/raw HTTP/1.1" 200 OK
+2026-01-19 06:05:53.050003326  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/config/raw HTTP/1.1" 200 1335 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.014" upstream_response_time="0.008"
+2026-01-19 06:05:53.076209917  INFO:     127.0.0.1:47784 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.137072401  INFO:     172.17.0.1:0 - "POST /config/save?save_option=saveonly HTTP/1.1" 400 Bad Request
+2026-01-19 06:05:53.137536869  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "POST /api/config/save?save_option=saveonly HTTP/1.1" 400 237 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.070" upstream_response_time="0.028"
+2026-01-19 06:05:53.150758246  INFO:     127.0.0.1:47796 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.151072905  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/config/schema.json HTTP/1.1" 200 62110 "http://localhost:5001/assets/yaml.worker.bundle.js" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.008" upstream_response_time="-"
+2026-01-19 06:05:53.249629582  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET / HTTP/1.1" 200 2635 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.000" upstream_response_time="-"
+2026-01-19 06:05:53.262912377  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /ws HTTP/1.1" 101 244 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.273" upstream_response_time="0.261"
+2026-01-19 06:05:53.340317762  INFO:     127.0.0.1:47842 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.340514726  INFO:     127.0.0.1:47838 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.340684815  INFO:     127.0.0.1:47844 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.342657373  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /images/android-chrome-192x192.png HTTP/1.1" 200 9201 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.000" upstream_response_time="-"
+2026-01-19 06:05:53.351713189  INFO:     127.0.0.1:47856 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.352176299  INFO:     172.17.0.1:0 - "GET /profile HTTP/1.1" 200 OK
+2026-01-19 06:05:53.352397811  INFO:     172.17.0.1:0 - "GET /config HTTP/1.1" 200 OK
+2026-01-19 06:05:53.353970036  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/config HTTP/1.1" 200 10864 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.024" upstream_response_time="0.013"
+2026-01-19 06:05:53.354051636  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/profile HTTP/1.1" 200 60 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.023" upstream_response_time="0.013"
+2026-01-19 06:05:53.361671259  INFO:     127.0.0.1:47866 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.367245554  INFO:     172.17.0.1:0 - "GET /profile HTTP/1.1" 200 OK
+2026-01-19 06:05:53.367823641  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/profile HTTP/1.1" 200 60 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.012" upstream_response_time="0.005"
+2026-01-19 06:05:53.390717150  INFO:     127.0.0.1:47872 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.397187877  INFO:     172.17.0.1:0 - "GET /config/raw HTTP/1.1" 200 OK
+2026-01-19 06:05:53.397508163  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/config/raw HTTP/1.1" 200 1335 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.013" upstream_response_time="0.006"
+2026-01-19 06:05:53.423440750  INFO:     127.0.0.1:47884 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.443688819  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET / HTTP/1.1" 200 2635 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.000" upstream_response_time="-"
+2026-01-19 06:05:53.455777310  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "POST /api/config/save?save_option=saveonly HTTP/1.1" 499 0 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.039" upstream_response_time="0.000"
+2026-01-19 06:05:53.456963465  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /ws HTTP/1.1" 101 244 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.113" upstream_response_time="0.105"
+2026-01-19 06:05:53.517651591  INFO:     127.0.0.1:47900 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.517816536  INFO:     127.0.0.1:47906 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.517969839  INFO:     127.0.0.1:47914 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.520093274  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /images/android-chrome-192x192.png HTTP/1.1" 200 9201 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.000" upstream_response_time="-"
+2026-01-19 06:05:53.527225143  INFO:     127.0.0.1:47928 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.527680393  INFO:     172.17.0.1:0 - "GET /config HTTP/1.1" 200 OK
+2026-01-19 06:05:53.528505996  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/config HTTP/1.1" 200 10864 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.019" upstream_response_time="0.010"
+2026-01-19 06:05:53.529976536  INFO:     172.17.0.1:0 - "GET /profile HTTP/1.1" 200 OK
+2026-01-19 06:05:53.530771284  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/profile HTTP/1.1" 200 60 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.020" upstream_response_time="0.012"
+2026-01-19 06:05:53.538688489  INFO:     127.0.0.1:47934 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.544910730  INFO:     172.17.0.1:0 - "GET /profile HTTP/1.1" 200 OK
+2026-01-19 06:05:53.545462911  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/profile HTTP/1.1" 200 60 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.013" upstream_response_time="0.006"
+2026-01-19 06:05:53.568298300  INFO:     127.0.0.1:47944 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.575212150  INFO:     172.17.0.1:0 - "GET /config/raw HTTP/1.1" 200 OK
+2026-01-19 06:05:53.575627910  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/config/raw HTTP/1.1" 200 1335 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.013" upstream_response_time="0.007"
+2026-01-19 06:05:53.600344653  INFO:     127.0.0.1:47958 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.646422946  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET / HTTP/1.1" 200 2635 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.000" upstream_response_time="-"
+2026-01-19 06:05:53.653281198  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "POST /api/config/save?save_option=saveonly HTTP/1.1" 499 0 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.059" upstream_response_time="0.016"
+2026-01-19 06:05:53.654746499  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /ws HTTP/1.1" 101 244 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.134" upstream_response_time="0.126"
+2026-01-19 06:05:53.666412050  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/config/schema.json HTTP/1.1" 499 0 "http://localhost:5001/assets/yaml.worker.bundle.js" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.002" upstream_response_time="-"
+2026-01-19 06:05:53.711667166  INFO:     127.0.0.1:53916 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.711927004  INFO:     127.0.0.1:53902 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.712137844  INFO:     127.0.0.1:53932 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.715390381  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /images/android-chrome-192x192.png HTTP/1.1" 200 9201 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.000" upstream_response_time="-"
+2026-01-19 06:05:53.723594301  INFO:     172.17.0.1:0 - "GET /profile HTTP/1.1" 200 OK
+2026-01-19 06:05:53.724174910  INFO:     172.17.0.1:0 - "GET /config HTTP/1.1" 200 OK
+2026-01-19 06:05:53.724648984  INFO:     127.0.0.1:53952 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.725569964  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/profile HTTP/1.1" 200 60 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.021" upstream_response_time="0.013"
+2026-01-19 06:05:53.725758099  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/config HTTP/1.1" 200 10864 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.021" upstream_response_time="0.013"
+2026-01-19 06:05:53.733856841  INFO:     127.0.0.1:53968 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.739420270  INFO:     172.17.0.1:0 - "GET /profile HTTP/1.1" 200 OK
+2026-01-19 06:05:53.739968375  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/profile HTTP/1.1" 200 60 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.012" upstream_response_time="0.006"
+2026-01-19 06:05:53.766066684  INFO:     127.0.0.1:53980 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.772567393  INFO:     172.17.0.1:0 - "GET /config/raw HTTP/1.1" 200 OK
+2026-01-19 06:05:53.773056603  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/config/raw HTTP/1.1" 200 1335 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.011" upstream_response_time="0.007"
+2026-01-19 06:05:53.796779692  INFO:     127.0.0.1:53986 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.840830219  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET / HTTP/1.1" 200 2635 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.000" upstream_response_time="-"
+2026-01-19 06:05:53.850168772  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "POST /api/config/save?save_option=saveonly HTTP/1.1" 499 0 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.059" upstream_response_time="0.017"
+2026-01-19 06:05:53.851084415  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /ws HTTP/1.1" 101 244 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.136" upstream_response_time="0.126"
+2026-01-19 06:05:53.864525655  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/config/schema.json HTTP/1.1" 499 0 "http://localhost:5001/assets/yaml.worker.bundle.js" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.001" upstream_response_time="-"
+2026-01-19 06:05:53.910736487  INFO:     127.0.0.1:54014 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.911018447  INFO:     127.0.0.1:54030 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.911196007  INFO:     127.0.0.1:54036 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.915637318  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /images/android-chrome-192x192.png HTTP/1.1" 200 9201 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.000" upstream_response_time="-"
+2026-01-19 06:05:53.921866449  INFO:     127.0.0.1:54056 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.922012474  INFO:     172.17.0.1:0 - "GET /config HTTP/1.1" 200 OK
+2026-01-19 06:05:53.922120077  INFO:     172.17.0.1:0 - "GET /profile HTTP/1.1" 200 OK
+2026-01-19 06:05:53.922555340  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/profile HTTP/1.1" 200 60 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.020" upstream_response_time="0.011"
+2026-01-19 06:05:53.922683610  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/config HTTP/1.1" 200 10864 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.020" upstream_response_time="0.011"
+2026-01-19 06:05:53.929212359  INFO:     127.0.0.1:54060 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.935920511  INFO:     172.17.0.1:0 - "GET /profile HTTP/1.1" 200 OK
+2026-01-19 06:05:53.936304447  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/profile HTTP/1.1" 200 60 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.013" upstream_response_time="0.007"
+2026-01-19 06:05:53.958566213  [2026-01-19 06:05:53] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 06:05:53.958993229  [2026-01-19 06:05:53] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 06:05:53.961478089  INFO:     127.0.0.1:54068 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:53.968943731  INFO:     172.17.0.1:0 - "GET /config/raw HTTP/1.1" 200 OK
+2026-01-19 06:05:53.969358812  172.17.0.1 - - [19/Jan/2026:06:05:53 +0000] "GET /api/config/raw HTTP/1.1" 200 1335 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.014" upstream_response_time="0.008"
+2026-01-19 06:05:53.993852587  INFO:     127.0.0.1:54084 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:54.055541449  INFO:     172.17.0.1:0 - "POST /config/save?save_option=saveonly HTTP/1.1" 400 Bad Request
+2026-01-19 06:05:54.055993497  172.17.0.1 - - [19/Jan/2026:06:05:54 +0000] "POST /api/config/save?save_option=saveonly HTTP/1.1" 400 237 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.067" upstream_response_time="0.027"
+2026-01-19 06:05:54.056158249  INFO:     127.0.0.1:54088 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:54.056432447  172.17.0.1 - - [19/Jan/2026:06:05:54 +0000] "GET /api/config/schema.json HTTP/1.1" 200 62110 "http://localhost:5001/assets/yaml.worker.bundle.js" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.004" upstream_response_time="-"
+2026-01-19 06:05:54.512137664  172.17.0.1 - - [19/Jan/2026:06:05:54 +0000] "GET / HTTP/1.1" 200 2635 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.000" upstream_response_time="-"
+2026-01-19 06:05:54.523148088  172.17.0.1 - - [19/Jan/2026:06:05:54 +0000] "GET /ws HTTP/1.1" 101 248 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.611" upstream_response_time="0.601"
+2026-01-19 06:05:54.579833271  INFO:     127.0.0.1:54108 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:54.580070987  INFO:     127.0.0.1:54100 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:54.580245926  INFO:     127.0.0.1:54102 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:54.583181962  172.17.0.1 - - [19/Jan/2026:06:05:54 +0000] "GET /images/android-chrome-192x192.png HTTP/1.1" 200 9201 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.000" upstream_response_time="-"
+2026-01-19 06:05:54.591603610  INFO:     127.0.0.1:54118 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:54.591755942  INFO:     172.17.0.1:0 - "GET /config HTTP/1.1" 200 OK
+2026-01-19 06:05:54.591855589  INFO:     172.17.0.1:0 - "GET /profile HTTP/1.1" 200 OK
+2026-01-19 06:05:54.592333253  172.17.0.1 - - [19/Jan/2026:06:05:54 +0000] "GET /api/profile HTTP/1.1" 200 60 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.020" upstream_response_time="0.012"
+2026-01-19 06:05:54.592451528  172.17.0.1 - - [19/Jan/2026:06:05:54 +0000] "GET /api/config HTTP/1.1" 200 10864 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.021" upstream_response_time="0.012"
+2026-01-19 06:05:54.600396386  INFO:     127.0.0.1:54122 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:54.606235856  INFO:     172.17.0.1:0 - "GET /profile HTTP/1.1" 200 OK
+2026-01-19 06:05:54.606574480  172.17.0.1 - - [19/Jan/2026:06:05:54 +0000] "GET /api/profile HTTP/1.1" 200 60 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.013" upstream_response_time="0.005"
+2026-01-19 06:05:54.640489378  INFO:     127.0.0.1:54134 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:54.647818211  INFO:     172.17.0.1:0 - "GET /config/raw HTTP/1.1" 200 OK
+2026-01-19 06:05:54.648148782  172.17.0.1 - - [19/Jan/2026:06:05:54 +0000] "GET /api/config/raw HTTP/1.1" 200 1335 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.014" upstream_response_time="0.008"
+2026-01-19 06:05:54.670971946  INFO:     127.0.0.1:54138 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:54.734324238  INFO:     172.17.0.1:0 - "POST /config/save?save_option=saveonly HTTP/1.1" 400 Bad Request
+2026-01-19 06:05:54.739764928  172.17.0.1 - - [19/Jan/2026:06:05:54 +0000] "POST /api/config/save?save_option=saveonly HTTP/1.1" 400 237 "http://localhost:5001/" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.074" upstream_response_time="0.030"
+2026-01-19 06:05:54.741385957  INFO:     127.0.0.1:54150 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:54.741803852  172.17.0.1 - - [19/Jan/2026:06:05:54 +0000] "GET /api/config/schema.json HTTP/1.1" 200 62110 "http://localhost:5001/assets/yaml.worker.bundle.js" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.008" upstream_response_time="-"
+2026-01-19 06:05:59.148096553  [2026-01-19 06:05:59] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 06:05:59.148578429  [2026-01-19 06:05:59] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 06:05:59.184400751  INFO:     127.0.0.1:54166 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 06:05:59.189440322  INFO:     127.0.0.1:0 - "GET /version HTTP/1.1" 200 OK

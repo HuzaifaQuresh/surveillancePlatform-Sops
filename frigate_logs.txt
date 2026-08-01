@@ -1,0 +1,200 @@
+2026-01-19 05:51:02.238211763  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801862194&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:02.238700139  172.17.0.1 - - [19/Jan/2026:05:51:02 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801862194&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.047" upstream_response_time="0.040"
+2026-01-19 05:51:03.224312130  INFO:     127.0.0.1:56548 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:03.275013491  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801863195&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:03.275429206  172.17.0.1 - - [19/Jan/2026:05:51:03 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801863195&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.078" upstream_response_time="0.051"
+2026-01-19 05:51:03.666494356  [2026-01-19 05:51:03] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 05:51:03.667337087  [2026-01-19 05:51:03] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 05:51:04.967206781  INFO:     127.0.0.1:56564 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:05.004884463  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801864200&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:05.005371381  172.17.0.1 - - [19/Jan/2026:05:51:05 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801864200&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.808" upstream_response_time="0.038"
+2026-01-19 05:51:05.984147597  INFO:     127.0.0.1:56576 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:06.023357336  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801865198&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:06.023785052  172.17.0.1 - - [19/Jan/2026:05:51:06 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801865198&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.062" upstream_response_time="0.039"
+2026-01-19 05:51:06.981437693  INFO:     127.0.0.1:56588 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:07.029354651  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801866194&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:07.029701464  172.17.0.1 - - [19/Jan/2026:05:51:07 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801866194&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.075" upstream_response_time="0.048"
+2026-01-19 05:51:07.995523705  INFO:     127.0.0.1:56590 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:08.055630110  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801867205&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:08.055960822  172.17.0.1 - - [19/Jan/2026:05:51:08 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801867205&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.087" upstream_response_time="0.060"
+2026-01-19 05:51:08.389180450  INFO:     127.0.0.1:56600 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:08.394220735  INFO:     127.0.0.1:0 - "GET /version HTTP/1.1" 200 OK
+2026-01-19 05:51:08.975128751  INFO:     127.0.0.1:35134 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:09.067792452  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801868208&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:09.068481577  172.17.0.1 - - [19/Jan/2026:05:51:09 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801868208&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.101" upstream_response_time="0.093"
+2026-01-19 05:51:09.429434522  [2026-01-19 05:51:09] frigate.record.maintainer      WARNING : Too many unprocessed recording segments in cache for sms. This likely indicates an issue with the detect stream, keeping the 6 most recent segments out of 7 and discarding the rest...
+2026-01-19 05:51:09.431053581  [2026-01-19 05:51:09] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 05:51:09.431825310  [2026-01-19 05:51:09] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 05:51:09.722586179  [2026-01-19 05:51:09] watchdog.Hikvision_Cam         ERROR   : Ffmpeg process crashed unexpectedly for Hikvision_Cam.
+2026-01-19 05:51:09.723524014  [2026-01-19 05:51:09] watchdog.Hikvision_Cam         ERROR   : The following ffmpeg logs include the last 100 lines prior to exit.
+2026-01-19 05:51:09.724051633  [2026-01-19 05:51:09] ffmpeg.Hikvision_Cam.detect    ERROR   : [rtsp @ 0x599633cea080] method DESCRIBE failed: 401 Unauthorized
+2026-01-19 05:51:09.724577152  [2026-01-19 05:51:09] ffmpeg.Hikvision_Cam.detect    ERROR   : [in#0 @ 0x599633ce9d80] Error opening input: Server returned 401 Unauthorized (authorization failed)
+2026-01-19 05:51:09.725091971  [2026-01-19 05:51:09] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input file rtsp://*:*@192.168.51.250:554/Streaming/Channels/102.
+2026-01-19 05:51:09.725462885  [2026-01-19 05:51:09] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input files: Server returned 401 Unauthorized (authorization failed)
+2026-01-19 05:51:09.725885200  [2026-01-19 05:51:09] watchdog.Hikvision_Cam         INFO    : Restarting ffmpeg...
+2026-01-19 05:51:09.729136619  [2026-01-19 05:51:09] ffmpeg.Hikvision_Cam.record    ERROR   : [rtsp @ 0x5b606e87a180] method DESCRIBE failed: 401 Unauthorized
+2026-01-19 05:51:09.729844445  [2026-01-19 05:51:09] ffmpeg.Hikvision_Cam.record    ERROR   : [in#0 @ 0x5b606e879e80] Error opening input: Server returned 401 Unauthorized (authorization failed)
+2026-01-19 05:51:09.731697113  [2026-01-19 05:51:09] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input file rtsp://*:*@192.168.51.250:554/Streaming/Channels/101.
+2026-01-19 05:51:09.736875303  [2026-01-19 05:51:09] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input files: Server returned 401 Unauthorized (authorization failed)
+2026-01-19 05:51:09.738108649  [2026-01-19 05:51:09] watchdog.Hikvision_Cam         INFO    : Terminating the existing ffmpeg process...
+2026-01-19 05:51:09.738952180  [2026-01-19 05:51:09] watchdog.Hikvision_Cam         INFO    : Waiting for ffmpeg to exit gracefully...
+2026-01-19 05:51:09.968345697  INFO:     127.0.0.1:35142 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:10.022567987  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801869195&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:10.023693928  172.17.0.1 - - [19/Jan/2026:05:51:10 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801869195&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.068" upstream_response_time="0.055"
+2026-01-19 05:51:10.965212677  INFO:     127.0.0.1:35146 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:11.011584179  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801870197&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:11.012125099  172.17.0.1 - - [19/Jan/2026:05:51:11 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801870197&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.053" upstream_response_time="0.046"
+2026-01-19 05:51:10.867225273  [2026-01-19 05:51:10] frigate.video                  ERROR   : Hikvision_Cam: Unable to read frames from ffmpeg process.
+2026-01-19 05:51:10.868534321  [2026-01-19 05:51:10] frigate.video                  ERROR   : Hikvision_Cam: ffmpeg process is not running. exiting capture thread...
+2026-01-19 05:51:11.227404990  INFO:     127.0.0.1:35158 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:11.297943378  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801871195&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:11.298350393  172.17.0.1 - - [19/Jan/2026:05:51:11 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801871195&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.098" upstream_response_time="0.070"
+2026-01-19 05:51:12.770514988  INFO:     127.0.0.1:35174 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:12.813106295  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801872196&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:12.813566557  172.17.0.1 - - [19/Jan/2026:05:51:12 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801872196&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.048" upstream_response_time="0.043"
+2026-01-19 05:51:13.763398099  INFO:     127.0.0.1:35190 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:13.800975032  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801873201&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:13.801552800  172.17.0.1 - - [19/Jan/2026:05:51:13 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801873201&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.061" upstream_response_time="0.038"
+2026-01-19 05:51:14.251731533  [2026-01-19 05:51:14] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 05:51:14.252173338  [2026-01-19 05:51:14] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 05:51:14.723283225  INFO:     127.0.0.1:35202 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:14.773802869  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801874209&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:14.774343627  172.17.0.1 - - [19/Jan/2026:05:51:14 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801874209&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.064" upstream_response_time="0.051"
+2026-01-19 05:51:15.685351673  INFO:     127.0.0.1:35204 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:15.746589928  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801875207&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:15.747219007  172.17.0.1 - - [19/Jan/2026:05:51:15 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801875207&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.071" upstream_response_time="0.061"
+2026-01-19 05:51:16.648469554  INFO:     127.0.0.1:35214 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:16.679957169  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801876194&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:16.680314613  172.17.0.1 - - [19/Jan/2026:05:51:16 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801876194&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.051" upstream_response_time="0.031"
+2026-01-19 05:51:17.628386955  INFO:     127.0.0.1:35228 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:17.671939662  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801877196&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:17.672248308  172.17.0.1 - - [19/Jan/2026:05:51:17 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801877196&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.071" upstream_response_time="0.043"
+2026-01-19 05:51:18.580497390  INFO:     127.0.0.1:60844 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:18.627916183  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801878204&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:18.628323781  172.17.0.1 - - [19/Jan/2026:05:51:18 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801878204&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.057" upstream_response_time="0.048"
+2026-01-19 05:51:19.252976086  [2026-01-19 05:51:19] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 05:51:19.253691266  [2026-01-19 05:51:19] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 05:51:19.543259372  INFO:     127.0.0.1:60854 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:19.573530863  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801879200&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:19.573847915  172.17.0.1 - - [19/Jan/2026:05:51:19 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801879200&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.039" upstream_response_time="0.030"
+2026-01-19 05:51:19.737643753  [2026-01-19 05:51:19] watchdog.Hikvision_Cam         ERROR   : Ffmpeg process crashed unexpectedly for Hikvision_Cam.
+2026-01-19 05:51:19.741184380  [2026-01-19 05:51:19] watchdog.Hikvision_Cam         ERROR   : The following ffmpeg logs include the last 100 lines prior to exit.
+2026-01-19 05:51:19.743169895  [2026-01-19 05:51:19] ffmpeg.Hikvision_Cam.detect    ERROR   : [rtsp @ 0x59dabfc72080] method DESCRIBE failed: 401 Unauthorized
+2026-01-19 05:51:19.745469853  [2026-01-19 05:51:19] ffmpeg.Hikvision_Cam.detect    ERROR   : [in#0 @ 0x59dabfc71d80] Error opening input: Server returned 401 Unauthorized (authorization failed)
+2026-01-19 05:51:19.748200406  [2026-01-19 05:51:19] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input file rtsp://*:*@192.168.51.250:554/Streaming/Channels/102.
+2026-01-19 05:51:19.749712904  [2026-01-19 05:51:19] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input files: Server returned 401 Unauthorized (authorization failed)
+2026-01-19 05:51:19.751388130  [2026-01-19 05:51:19] watchdog.Hikvision_Cam         INFO    : Restarting ffmpeg...
+2026-01-19 05:51:19.757546154  [2026-01-19 05:51:19] ffmpeg.Hikvision_Cam.record    ERROR   : [rtsp @ 0x5719efb2a180] method DESCRIBE failed: 401 Unauthorized
+2026-01-19 05:51:19.758977190  [2026-01-19 05:51:19] ffmpeg.Hikvision_Cam.record    ERROR   : [in#0 @ 0x5719efb29e80] Error opening input: Server returned 401 Unauthorized (authorization failed)
+2026-01-19 05:51:19.760569699  [2026-01-19 05:51:19] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input file rtsp://*:*@192.168.51.250:554/Streaming/Channels/101.
+2026-01-19 05:51:19.761948166  [2026-01-19 05:51:19] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input files: Server returned 401 Unauthorized (authorization failed)
+2026-01-19 05:51:19.762734854  [2026-01-19 05:51:19] watchdog.Hikvision_Cam         INFO    : Terminating the existing ffmpeg process...
+2026-01-19 05:51:19.763631413  [2026-01-19 05:51:19] watchdog.Hikvision_Cam         INFO    : Waiting for ffmpeg to exit gracefully...
+2026-01-19 05:51:20.503787961  INFO:     127.0.0.1:60858 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:20.532348389  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801880196&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:20.532705977  172.17.0.1 - - [19/Jan/2026:05:51:20 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801880196&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.034" upstream_response_time="0.029"
+2026-01-19 05:51:21.440675441  INFO:     127.0.0.1:60864 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:21.475543052  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801881209&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:21.475964327  172.17.0.1 - - [19/Jan/2026:05:51:21 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801881209&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.040" upstream_response_time="0.035"
+2026-01-19 05:51:21.864547988  [2026-01-19 05:51:21] frigate.video                  ERROR   : Hikvision_Cam: Unable to read frames from ffmpeg process.
+2026-01-19 05:51:21.865002680  [2026-01-19 05:51:21] frigate.video                  ERROR   : Hikvision_Cam: ffmpeg process is not running. exiting capture thread...
+2026-01-19 05:51:22.357105487  INFO:     127.0.0.1:60868 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:22.390074816  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801882195&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:22.390528767  172.17.0.1 - - [19/Jan/2026:05:51:22 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801882195&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.042" upstream_response_time="0.033"
+2026-01-19 05:51:23.299899056  INFO:     127.0.0.1:60874 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:23.335604126  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801883208&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:23.336067149  172.17.0.1 - - [19/Jan/2026:05:51:23 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801883208&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.049" upstream_response_time="0.036"
+2026-01-19 05:51:23.336639772  INFO:     127.0.0.1:60880 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:23.342015356  INFO:     127.0.0.1:0 - "GET /version HTTP/1.1" 200 OK
+2026-01-19 05:51:24.219393552  INFO:     127.0.0.1:60888 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:24.249829861  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801884209&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:24.250324543  172.17.0.1 - - [19/Jan/2026:05:51:24 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801884209&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.038" upstream_response_time="0.030"
+2026-01-19 05:51:24.252524781  [2026-01-19 05:51:24] frigate.record.maintainer      WARNING : Too many unprocessed recording segments in cache for sms. This likely indicates an issue with the detect stream, keeping the 6 most recent segments out of 7 and discarding the rest...
+2026-01-19 05:51:24.253287630  [2026-01-19 05:51:24] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 05:51:24.253803232  [2026-01-19 05:51:24] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 05:51:25.175907266  INFO:     127.0.0.1:60896 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:25.210609265  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801885206&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:25.211035131  172.17.0.1 - - [19/Jan/2026:05:51:25 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801885206&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.042" upstream_response_time="0.035"
+2026-01-19 05:51:26.186335861  INFO:     127.0.0.1:60912 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:26.224845052  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801886195&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:26.225292622  172.17.0.1 - - [19/Jan/2026:05:51:26 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801886195&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.065" upstream_response_time="0.038"
+2026-01-19 05:51:27.197001393  INFO:     127.0.0.1:60922 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:27.243973300  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801887207&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:27.244448174  172.17.0.1 - - [19/Jan/2026:05:51:27 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801887207&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.072" upstream_response_time="0.047"
+2026-01-19 05:51:28.167617794  INFO:     127.0.0.1:60936 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:28.207799746  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801888194&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:28.208240314  172.17.0.1 - - [19/Jan/2026:05:51:28 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801888194&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.051" upstream_response_time="0.040"
+2026-01-19 05:51:29.169361828  INFO:     127.0.0.1:54924 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:29.205099225  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801889200&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:29.205415559  172.17.0.1 - - [19/Jan/2026:05:51:29 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801889200&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.050" upstream_response_time="0.036"
+2026-01-19 05:51:29.253687566  [2026-01-19 05:51:29] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 05:51:29.254471474  [2026-01-19 05:51:29] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 05:51:29.765210809  [2026-01-19 05:51:29] watchdog.Hikvision_Cam         ERROR   : Ffmpeg process crashed unexpectedly for Hikvision_Cam.
+2026-01-19 05:51:29.766422897  [2026-01-19 05:51:29] watchdog.Hikvision_Cam         ERROR   : The following ffmpeg logs include the last 100 lines prior to exit.
+2026-01-19 05:51:29.767741981  [2026-01-19 05:51:29] ffmpeg.Hikvision_Cam.detect    ERROR   : [rtsp @ 0x5f87ea08c080] method DESCRIBE failed: 401 Unauthorized
+2026-01-19 05:51:29.768689896  [2026-01-19 05:51:29] ffmpeg.Hikvision_Cam.detect    ERROR   : [in#0 @ 0x5f87ea08bd80] Error opening input: Server returned 401 Unauthorized (authorization failed)
+2026-01-19 05:51:29.769606237  [2026-01-19 05:51:29] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input file rtsp://*:*@192.168.51.250:554/Streaming/Channels/102.
+2026-01-19 05:51:29.770429142  [2026-01-19 05:51:29] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input files: Server returned 401 Unauthorized (authorization failed)
+2026-01-19 05:51:29.771296192  [2026-01-19 05:51:29] watchdog.Hikvision_Cam         INFO    : Restarting ffmpeg...
+2026-01-19 05:51:29.775302140  [2026-01-19 05:51:29] ffmpeg.Hikvision_Cam.record    ERROR   : [rtsp @ 0x5e9f0d2ba180] method DESCRIBE failed: 401 Unauthorized
+2026-01-19 05:51:29.776141278  [2026-01-19 05:51:29] ffmpeg.Hikvision_Cam.record    ERROR   : [in#0 @ 0x5e9f0d2b9e80] Error opening input: Server returned 401 Unauthorized (authorization failed)
+2026-01-19 05:51:29.777053363  [2026-01-19 05:51:29] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input file rtsp://*:*@192.168.51.250:554/Streaming/Channels/101.
+2026-01-19 05:51:29.778465486  [2026-01-19 05:51:29] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input files: Server returned 401 Unauthorized (authorization failed)
+2026-01-19 05:51:29.779153781  [2026-01-19 05:51:29] watchdog.Hikvision_Cam         INFO    : Terminating the existing ffmpeg process...
+2026-01-19 05:51:29.781071485  [2026-01-19 05:51:29] watchdog.Hikvision_Cam         INFO    : Waiting for ffmpeg to exit gracefully...
+2026-01-19 05:51:30.150939877  INFO:     127.0.0.1:54932 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:30.192736922  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801890194&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:30.193192123  172.17.0.1 - - [19/Jan/2026:05:51:30 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801890194&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.053" upstream_response_time="0.042"
+2026-01-19 05:51:30.770170696  127.0.0.1 - - [19/Jan/2026:05:51:30 +0000] "" 400 0 "-" "-" "-" request_time="0.000" upstream_response_time="-"
+2026-01-19 05:51:31.142588274  INFO:     127.0.0.1:54940 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:31.177486532  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801891195&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:31.177899470  172.17.0.1 - - [19/Jan/2026:05:51:31 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801891195&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.048" upstream_response_time="0.035"
+2026-01-19 05:51:32.133163548  INFO:     127.0.0.1:54942 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:32.169822828  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801892196&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:32.170309207  172.17.0.1 - - [19/Jan/2026:05:51:32 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801892196&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.049" upstream_response_time="0.036"
+2026-01-19 05:51:32.789735113  [2026-01-19 05:51:32] frigate.video                  ERROR   : Hikvision_Cam: Unable to read frames from ffmpeg process.
+2026-01-19 05:51:32.791352220  [2026-01-19 05:51:32] frigate.video                  ERROR   : Hikvision_Cam: ffmpeg process is not running. exiting capture thread...
+2026-01-19 05:51:33.138057714  INFO:     127.0.0.1:54958 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:33.180268290  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801893197&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:33.180638271  172.17.0.1 - - [19/Jan/2026:05:51:33 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801893197&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.067" upstream_response_time="0.042"
+2026-01-19 05:51:34.119316261  INFO:     127.0.0.1:54998 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:34.160363644  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801894209&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:34.160695123  172.17.0.1 - - [19/Jan/2026:05:51:34 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801894209&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.049" upstream_response_time="0.041"
+2026-01-19 05:51:34.251905394  [2026-01-19 05:51:34] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 05:51:34.252360298  [2026-01-19 05:51:34] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 05:51:35.094046695  INFO:     127.0.0.1:55006 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:35.129157163  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801895194&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:35.129678383  172.17.0.1 - - [19/Jan/2026:05:51:35 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801895194&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.043" upstream_response_time="0.036"
+2026-01-19 05:51:36.108254519  INFO:     127.0.0.1:55016 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:36.148844425  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801896197&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:36.149241625  172.17.0.1 - - [19/Jan/2026:05:51:36 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801896197&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.066" upstream_response_time="0.040"
+2026-01-19 05:51:37.102647796  INFO:     127.0.0.1:55020 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:37.140171112  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801897196&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:37.140578176  172.17.0.1 - - [19/Jan/2026:05:51:37 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801897196&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.061" upstream_response_time="0.038"
+2026-01-19 05:51:38.108471162  INFO:     127.0.0.1:55028 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:38.171845853  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801898209&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:38.172725392  172.17.0.1 - - [19/Jan/2026:05:51:38 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801898209&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.081" upstream_response_time="0.064"
+2026-01-19 05:51:38.423018150  INFO:     127.0.0.1:55380 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:38.428465209  INFO:     127.0.0.1:0 - "GET /version HTTP/1.1" 200 OK
+2026-01-19 05:51:39.094632629  INFO:     127.0.0.1:55406 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:39.123346756  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801899204&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:39.123766022  172.17.0.1 - - [19/Jan/2026:05:51:39 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801899204&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.040" upstream_response_time="0.029"
+2026-01-19 05:51:39.252378997  [2026-01-19 05:51:39] frigate.record.maintainer      WARNING : Too many unprocessed recording segments in cache for sms. This likely indicates an issue with the detect stream, keeping the 6 most recent segments out of 8 and discarding the rest...
+2026-01-19 05:51:39.253641196  [2026-01-19 05:51:39] frigate.record.maintainer      ERROR   : Error occurred when attempting to maintain recording cache
+2026-01-19 05:51:39.254176781  [2026-01-19 05:51:39] frigate.record.maintainer      ERROR   : 'sms'
+2026-01-19 05:51:39.780498654  [2026-01-19 05:51:39] watchdog.Hikvision_Cam         ERROR   : Ffmpeg process crashed unexpectedly for Hikvision_Cam.
+2026-01-19 05:51:39.781142556  [2026-01-19 05:51:39] watchdog.Hikvision_Cam         ERROR   : The following ffmpeg logs include the last 100 lines prior to exit.
+2026-01-19 05:51:39.781777656  [2026-01-19 05:51:39] ffmpeg.Hikvision_Cam.detect    ERROR   : [rtsp @ 0x64b06ae07080] method DESCRIBE failed: 401 Unauthorized
+2026-01-19 05:51:39.782372550  [2026-01-19 05:51:39] ffmpeg.Hikvision_Cam.detect    ERROR   : [in#0 @ 0x64b06ae06d80] Error opening input: Server returned 401 Unauthorized (authorization failed)
+2026-01-19 05:51:39.782919336  [2026-01-19 05:51:39] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input file rtsp://*:*@192.168.51.250:554/Streaming/Channels/102.
+2026-01-19 05:51:39.783652751  [2026-01-19 05:51:39] ffmpeg.Hikvision_Cam.detect    ERROR   : Error opening input files: Server returned 401 Unauthorized (authorization failed)
+2026-01-19 05:51:39.784190836  [2026-01-19 05:51:39] watchdog.Hikvision_Cam         INFO    : Restarting ffmpeg...
+2026-01-19 05:51:39.787386540  [2026-01-19 05:51:39] ffmpeg.Hikvision_Cam.record    ERROR   : [rtsp @ 0x60ef0ecfd180] method DESCRIBE failed: 401 Unauthorized
+2026-01-19 05:51:39.788213571  [2026-01-19 05:51:39] ffmpeg.Hikvision_Cam.record    ERROR   : [in#0 @ 0x60ef0ecfce80] Error opening input: Server returned 401 Unauthorized (authorization failed)
+2026-01-19 05:51:39.788968990  [2026-01-19 05:51:39] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input file rtsp://*:*@192.168.51.250:554/Streaming/Channels/101.
+2026-01-19 05:51:39.789500873  [2026-01-19 05:51:39] ffmpeg.Hikvision_Cam.record    ERROR   : Error opening input files: Server returned 401 Unauthorized (authorization failed)
+2026-01-19 05:51:39.790395214  [2026-01-19 05:51:39] watchdog.Hikvision_Cam         INFO    : Terminating the existing ffmpeg process...
+2026-01-19 05:51:39.790935800  [2026-01-19 05:51:39] watchdog.Hikvision_Cam         INFO    : Waiting for ffmpeg to exit gracefully...
+2026-01-19 05:51:40.090372405  INFO:     127.0.0.1:55408 - "GET /auth HTTP/1.1" 202 Accepted
+2026-01-19 05:51:40.123920994  INFO:     172.17.0.1:0 - "GET /sms/latest.webp?height=515&cache=1768801900197&motion=1 HTTP/1.1" 200 OK
+2026-01-19 05:51:40.124265148  172.17.0.1 - - [19/Jan/2026:05:51:40 +0000] "GET /api/sms/latest.webp?height=515&cache=1768801900197&motion=1 HTTP/1.1" 200 5582 "http://localhost:5001/settings" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.0.0 Safari/537.36 Edg/144.0.0.0" "-" request_time="0.046" upstream_response_time="0.033"

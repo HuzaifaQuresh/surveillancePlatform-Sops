@@ -1,0 +1,1 @@
+{"hikvision_main":{"producers":[{"url":"rtsp://admin:Sms786%40sms@192.168.51.250:554/Streaming/Channels/101"}],"consumers":[]},"hikvision_sub":{"producers":[{"url":"rtsp://admin:Sms786%40sms@192.168.51.250:554/Streaming/Channels/102"}],"consumers":null}}

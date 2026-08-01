@@ -1,0 +1,4 @@
+ Container frigate Recreate 
+ Container frigate Recreated 
+ Container frigate Starting 
+ Container frigate Started 

@@ -1,0 +1,70 @@
+{
+  "alerts": "Alerts",
+  "detections": "Detections",
+  "motion": {
+    "label": "Motion",
+    "only": "Motion only"
+  },
+  "allCameras": "All Cameras",
+  "empty": {
+    "alert": "There are no alerts to review",
+    "detection": "There are no detections to review",
+    "motion": "No motion data found",
+    "intrusion": "There are no intrusion alerts to review",
+    "loitering": "There are no loitering alerts to review",
+    "allAlerts": "There are no security alerts to review"
+  },
+  "alertSubTabs": {
+    "all": "Object Alerts",
+    "alert": "Object Alerts",
+    "intrusion": "Intrusion",
+    "loitering": "Loitering"
+  },
+  "timeline": "Timeline",
+  "timeline.aria": "Select timeline",
+  "zoomIn": "Zoom In",
+  "zoomOut": "Zoom Out",
+  "events": {
+    "label": "Events",
+    "aria": "Select events",
+    "noFoundForTimePeriod": "No events found for this time period."
+  },
+  "detail": {
+    "label": "Detail",
+    "noDataFound": "No detail data to review",
+    "aria": "Toggle detail view",
+    "trackedObject_one": "{{count}} object",
+    "trackedObject_other": "{{count}} objects",
+    "noObjectDetailData": "No object detail data available.",
+    "settings": "Detail View Settings",
+    "alwaysExpandActive": {
+      "title": "Always expand active",
+      "desc": "Always expand the active review item's object details when available."
+    }
+  },
+  "objectTrack": {
+    "trackedPoint": "Tracked point",
+    "clickToSeek": "Click to seek to this time"
+  },
+  "documentTitle": "Review - SMS-Surveillance",
+  "recordings": {
+    "documentTitle": "Recordings - SMS-Surveillance"
+  },
+  "calendarFilter": {
+    "last24Hours": "Last 24 Hours"
+  },
+  "markAsReviewed": "Mark as Reviewed",
+  "markTheseItemsAsReviewed": "Mark these items as reviewed",
+  "newReviewItems": {
+    "label": "View new review items",
+    "button": "New Items To Review"
+  },
+  "selected_one": "{{count}} selected",
+  "selected_other": "{{count}} selected",
+  "select_all": "All",
+  "camera": "Camera",
+  "detected": "detected",
+  "normalActivity": "Normal",
+  "needsReview": "Needs review",
+  "securityConcern": "Security concern"
+}

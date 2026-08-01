@@ -1,0 +1,109 @@
+2026-01-19 04:51:32.324911993  [INFO] Starting NGINX...
+s6-rc: info: service s6rc-fdholder: starting
+s6-rc: info: service s6rc-oneshot-runner: starting
+2026-01-19 04:51:32.339482977  [INFO] No TLS certificate found. Generating a self signed certificate...
+2026-01-19 04:51:32.770760637  [INFO] Preparing new go2rtc config...
+2026-01-19 04:51:33.064735177  [INFO] The go2rtc service exited with code 1 (by signal 0)
+2026-01-19 04:51:33.203650442  [INFO] Preparing Frigate...
+2026-01-19 04:51:33.523535209  [INFO] Starting Frigate...
+2026-01-19 04:51:34.612963985  [INFO] Preparing new go2rtc config...
+2026-01-19 04:51:34.714279273  Traceback (most recent call last):
+2026-01-19 04:51:34.714286626    File "<frozen runpy>", line 198, in _run_module_as_main
+2026-01-19 04:51:34.714290156    File "<frozen runpy>", line 88, in _run_code
+2026-01-19 04:51:34.714293097    File "/opt/frigate/frigate/__main__.py", line 12, in <module>
+2026-01-19 04:51:34.714442027      from frigate.app import FrigateApp
+2026-01-19 04:51:34.714468499    File "/opt/frigate/frigate/app.py", line 18, in <module>
+2026-01-19 04:51:34.714604879      from frigate.api.auth import hash_password
+s6-rc: info: service s6rc-oneshot-runner successfully started
+s6-rc: info: service fix-attrs: starting
+s6-rc: info: service s6rc-fdholder successfully started
+s6-rc: info: service fix-attrs successfully started
+s6-rc: info: service legacy-cont-init: starting
+s6-rc: info: service legacy-cont-init successfully started
+s6-rc: info: service prepare: starting
+s6-rc: info: service log-prepare: starting
+s6-rc: info: service log-prepare successfully started
+s6-rc: info: service nginx-log: starting
+s6-rc: info: service go2rtc-log: starting
+s6-rc: info: service frigate-log: starting
+s6-rc: info: service certsync-log: starting
+s6-rc: info: service nginx-log successfully started
+s6-rc: info: service go2rtc-log successfully started
+s6-rc: info: service certsync-log successfully started
+s6-rc: info: service frigate-log successfully started
+s6-rc: info: service prepare successfully started
+s6-rc: info: service go2rtc: starting
+2026-01-19 04:51:34.714654686    File "/opt/frigate/frigate/api/auth.py", line 29, in <module>
+2026-01-19 04:51:34.714753514      from frigate.config import AuthConfig, ProxyConfig
+2026-01-19 04:51:34.714798125    File "/opt/frigate/frigate/config/__init__.py", line 4, in <module>
+2026-01-19 04:51:34.714919504      from .camera import *  # noqa: F403
+2026-01-19 04:51:34.714963134      ^^^^^^^^^^^^^^^^^^^^^
+2026-01-19 04:51:34.714968330    File "/opt/frigate/frigate/config/camera/__init__.py", line 3, in <module>
+2026-01-19 04:51:34.715066080      from .camera import *  # noqa: F403
+2026-01-19 04:51:34.715108730      ^^^^^^^^^^^^^^^^^^^^^
+2026-01-19 04:51:34.715118338    File "/opt/frigate/frigate/config/camera/camera.py", line 8, in <module>
+2026-01-19 04:51:34.715263738      from frigate.ffmpeg_presets import (
+2026-01-19 04:51:34.715267072    File "/opt/frigate/frigate/ffmpeg_presets.py", line 18, in <module>
+2026-01-19 04:51:34.715403354      from frigate.version import VERSION
+2026-01-19 04:51:34.715406491  ModuleNotFoundError: No module named 'frigate.version'
+2026-01-19 04:51:34.992473548  [INFO] Service Frigate exited with code 1 (by signal 0)
+2026-01-19 04:51:35.474777025  [INFO] The go2rtc service exited with code 1 (by signal 0)
+2026-01-19 04:51:35.897232932  [INFO] Starting certsync...
+2026-01-19 04:51:35.923226202  [INFO] The go2rtc-healthcheck service exited with code 256 (by signal 15)
+2026-01-19 04:51:35.927472020  [INFO] Service CERTSYNC exited with code 256 (by signal 15)
+2026-01-19 04:51:36.018364391  [INFO] Service NGINX exited with code 0 (by signal 0)
+s6-rc: info: service go2rtc successfully started
+s6-rc: info: service go2rtc-healthcheck: starting
+s6-rc: info: service frigate: starting
+s6-rc: info: service go2rtc-healthcheck successfully started
+s6-rc: info: service frigate successfully started
+s6-rc: info: service nginx: starting
+Traceback (most recent call last):
+  File "/usr/local/go2rtc/create_config.py", line 18, in <module>
+    from frigate.ffmpeg_presets import parse_preset_hardware_acceleration_encode
+  File "/opt/frigate/frigate/ffmpeg_presets.py", line 18, in <module>
+    from frigate.version import VERSION
+ModuleNotFoundError: No module named 'frigate.version'
+Traceback (most recent call last):
+  File "/usr/local/go2rtc/create_config.py", line 18, in <module>
+    from frigate.ffmpeg_presets import parse_preset_hardware_acceleration_encode
+  File "/opt/frigate/frigate/ffmpeg_presets.py", line 18, in <module>
+    from frigate.version import VERSION
+ModuleNotFoundError: No module named 'frigate.version'
+s6-rc: info: service nginx successfully started
+s6-rc: info: service certsync: starting
+s6-rc: info: service certsync successfully started
+s6-rc: info: service legacy-services: starting
+s6-rc: info: service legacy-services successfully started
+s6-rc: info: service legacy-services: stopping
+s6-rc: info: service legacy-services successfully stopped
+s6-rc: info: service go2rtc-healthcheck: stopping
+s6-rc: info: service certsync: stopping
+s6-rc: info: service go2rtc-healthcheck successfully stopped
+s6-rc: info: service certsync successfully stopped
+s6-rc: info: service nginx: stopping
+s6-rc: info: service certsync-log: stopping
+s6-rc: info: service certsync-log successfully stopped
+s6-rc: info: service nginx successfully stopped
+s6-rc: info: service nginx-log: stopping
+s6-rc: info: service frigate: stopping
+s6-rc: info: service frigate successfully stopped
+s6-rc: info: service go2rtc: stopping
+s6-rc: info: service frigate-log: stopping
+s6-rc: info: service nginx-log successfully stopped
+s6-rc: info: service go2rtc successfully stopped
+s6-rc: info: service prepare: stopping
+s6-rc: info: service go2rtc-log: stopping
+s6-rc: info: service frigate-log successfully stopped
+s6-rc: info: service prepare successfully stopped
+s6-rc: info: service go2rtc-log successfully stopped
+s6-rc: info: service log-prepare: stopping
+s6-rc: info: service s6rc-fdholder: stopping
+s6-rc: info: service log-prepare successfully stopped
+s6-rc: info: service legacy-cont-init: stopping
+s6-rc: info: service s6rc-fdholder successfully stopped
+s6-rc: info: service legacy-cont-init successfully stopped
+s6-rc: info: service fix-attrs: stopping
+s6-rc: info: service fix-attrs successfully stopped
+s6-rc: info: service s6rc-oneshot-runner: stopping
+s6-rc: info: service s6rc-oneshot-runner successfully stopped
