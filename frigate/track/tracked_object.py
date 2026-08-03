@@ -55,8 +55,12 @@ class TrackedObject:
         self.zone_presence: dict[str, int] = {}
         self.zone_loitering: dict[str, int] = {}
         self.zone_loitering_absent: dict[str, int] = {}
-        # wall-clock start of continuous presence in a loitering zone (frame_time)
+        # First in-zone timestamp for this visit (debug / timeline only)
         self.zone_loitering_start: dict[str, float] = {}
+        # Seconds actually spent INSIDE the zone (grace pauses; does not count gaps)
+        self.zone_loitering_accum: dict[str, float] = {}
+        # Last frame_time while physically inside (used to integrate accum)
+        self.zone_loitering_last_ts: dict[str, float] = {}
         # Zones where dwell threshold has already been met for this visit
         self.zone_loitering_confirmed: set[str] = set()
         # Intrusion latch per person ID (anti-flicker leave; no ID swap)
@@ -205,6 +209,8 @@ class TrackedObject:
                         )
                         self.zone_loitering_confirmed.clear()
                         self.zone_loitering_start.clear()
+                        self.zone_loitering_accum.clear()
+                        self.zone_loitering_last_ts.clear()
                         self.zone_loitering.clear()
                         self.zone_loitering_absent.clear()
                         self.pending_loitering = False
@@ -315,37 +321,48 @@ class TrackedObject:
                             self.zone_intrusion_latched.add(name)
                             self.zone_intrusion_absent[name] = 0
 
-                        # 2. Loitering Detection: Track dwell time separately from intrusion
-                        # Use frame_time elapsed seconds (not +1 per update) so stationary
-                        # objects that are only refreshed on interval still complete dwell
-                        # in real loitering_time seconds.
+                        # 2. Loitering: accumulate ONLY while physically inside.
+                        # Grace pauses the clock (brief leave does not reset), but
+                        # time spent outside never counts toward loitering_time.
                         if loitering_enabled:
-                            # Object is present — clear absence counter (grace recovered)
                             self.zone_loitering_absent[name] = 0
-                            now_ts = float(obj_data.get("frame_time") or current_frame_time)
+                            now_ts = float(
+                                obj_data.get("frame_time") or current_frame_time
+                            )
                             if name not in self.zone_loitering_start:
                                 self.zone_loitering_start[name] = now_ts
-                            dwell_elapsed = max(
-                                0.0, now_ts - self.zone_loitering_start[name]
-                            )
-                            # Keep frame-counter field for debug/compat (~fps * seconds)
+                            if name not in self.zone_loitering_accum:
+                                self.zone_loitering_accum[name] = 0.0
+
+                            last_ts = self.zone_loitering_last_ts.get(name)
+                            if last_ts is not None:
+                                # Count real time while inside. Cap only absurd jumps
+                                # (process stall); normal stationary refresh gaps count.
+                                dt = max(0.0, now_ts - float(last_ts))
+                                dt = min(dt, 30.0)
+                                self.zone_loitering_accum[name] = float(
+                                    self.zone_loitering_accum[name]
+                                ) + dt
+                            self.zone_loitering_last_ts[name] = now_ts
+
+                            dwell_elapsed = float(self.zone_loitering_accum[name])
+                            # Keep frame-counter field for debug/compat
                             self.zone_loitering[name] = int(
                                 dwell_elapsed * max(1, self.camera_config.detect.fps)
                             )
                             required_seconds = float(zone.loitering.loitering_time)
 
                             if name in self.zone_loitering_confirmed:
-                                # Same person ID re-entered within grace — resume
-                                # confirmed loitering without restarting dwell.
+                                # Already met dwell this visit — stay loitering member
                                 if name not in current_zones:
                                     current_zones.append(name)
                                     if name not in self.entered_zones:
                                         self.entered_zones.append(name)
                             elif dwell_elapsed < required_seconds:
-                                # Still accumulating dwell time
+                                # Still accumulating real in-zone time
                                 in_loitering_zone = True
                             else:
-                                # Loitering duration reached — mark confirmed
+                                # Defined dwell time met — loitering confirmed
                                 self.zone_loitering_confirmed.add(name)
                                 if name not in current_zones:
                                     current_zones.append(name)
@@ -364,17 +381,24 @@ class TrackedObject:
                 # keep them in current_zones while outside (avoids ID swap with
                 # person B), but zone_loitering_start/confirmed stay on this ID.
                 if loitering_enabled and (
-                    name in self.zone_loitering or name in self.zone_loitering_start
+                    name in self.zone_loitering
+                    or name in self.zone_loitering_start
+                    or name in self.zone_loitering_accum
                 ):
+                    # Pause dwell clock while outside (do not count gap time)
+                    self.zone_loitering_last_ts.pop(name, None)
                     absent = self.zone_loitering_absent.get(name, 0) + 1
                     self.zone_loitering_absent[name] = absent
                     grace_frames = max(
                         0, int(zone.loitering.grace_seconds * self.camera_config.detect.fps)
                     )
                     if absent > grace_frames:
+                        # Full leave — reset this visit's dwell for this person ID
                         self.zone_loitering[name] = 0
                         self.zone_loitering_absent[name] = 0
                         self.zone_loitering_start.pop(name, None)
+                        self.zone_loitering_accum.pop(name, None)
+                        self.zone_loitering_last_ts.pop(name, None)
                         self.zone_loitering_confirmed.discard(name)
 
                 # Intrusion: short leave confirm (2 frames) on THIS person ID only.
@@ -536,13 +560,10 @@ class TrackedObject:
             "zone_loitering_confirmed": list(self.zone_loitering_confirmed),
             # Intrusion zones latched for this person ID (anti-flicker)
             "zone_intrusion_latched": list(self.zone_intrusion_latched),
-            # Per-zone wall-clock dwell seconds for loitering engine metadata
+            # Per-zone in-zone accumulated dwell seconds (grace gaps excluded)
             "zone_loitering_dwell": {
-                name: max(
-                    0.0,
-                    float(self.obj_data.get("frame_time") or 0) - float(start),
-                )
-                for name, start in self.zone_loitering_start.items()
+                name: float(self.zone_loitering_accum.get(name, 0.0))
+                for name in self.zone_loitering_start.keys()
             },
             "max_severity": self.max_severity,
             "current_estimated_speed": self.current_estimated_speed,

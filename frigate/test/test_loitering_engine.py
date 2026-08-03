@@ -52,6 +52,8 @@ def _obj(**overrides):
         "motionless_count": 60,
         "path_data": [((0.5, 0.5), 1.0), ((0.51, 0.5), 2.0), ((0.52, 0.5), 3.0)],
         "sub_label": None,
+        "zone_loitering_confirmed": ["lobby"],
+        "zone_loitering_dwell": {"lobby": 15.0},
     }
     base.update(overrides)
     return base
@@ -63,6 +65,21 @@ def test_accepts_stationary_high_confidence():
     assert verdict.accepted
     assert verdict.alert_level in ("info", "elevated", "critical")
     assert "dwell_met" in verdict.reason_codes
+
+
+def test_rejects_before_dwell_time():
+    engine = LoiteringEngine()
+    verdict = engine.evaluate(
+        _obj(
+            zone_loitering_confirmed=[],
+            zone_loitering_dwell={"lobby": 2.0},
+        ),
+        _camera(),
+        "lobby",
+        now=1000.0,
+    )
+    assert not verdict.accepted
+    assert "dwell_incomplete" in verdict.reason_codes
 
 
 def test_rejects_low_confidence():

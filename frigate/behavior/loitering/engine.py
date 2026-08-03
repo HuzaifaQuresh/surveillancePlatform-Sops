@@ -251,23 +251,22 @@ class LoiteringEngine:
 
         cfg = zone.loitering
         frame_time = float(now if now is not None else obj.get("frame_time") or 0)
-        # Prefer measured wall-clock dwell from the tracker.
+        # Prefer measured in-zone accumulated dwell from the tracker.
         dwell_map = obj.get("zone_loitering_dwell") or {}
         try:
             measured = float(dwell_map.get(zone_name) or 0)
         except (TypeError, ValueError):
             measured = 0.0
         required = float(cfg.loitering_time)
-        confirmed = set(obj.get("zone_loitering_confirmed") or [])
         identity = self._identity_key(obj)
         reasons: list[str] = []
         after_hours = self._is_after_hours(cfg)
         busy = self.is_zone_busy(camera_config.name, zone_name, cfg, frame_time)
 
-        # Dual-mode zones (intrusion+loitering on the same polygon) put the
-        # track in current_zones immediately for intrusion. Loitering must
-        # still wait for full dwell — never accept early.
-        if zone_name not in confirmed and measured < required:
+        # Hard rule: never accept before configured in-zone dwell is met.
+        # Dual-mode zones may be in current_zones for intrusion immediately;
+        # that must not create a loitering alert early.
+        if measured + 0.05 < required:
             return LoiteringVerdict(
                 accepted=False,
                 zone=zone_name,
@@ -278,7 +277,7 @@ class LoiteringEngine:
                 adaptive_busy=busy,
             )
 
-        dwell_seconds = max(measured, required)
+        dwell_seconds = measured
 
         score = float(obj.get("score") or 0.0)
         if score < cfg.min_score:

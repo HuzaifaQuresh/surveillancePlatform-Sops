@@ -353,9 +353,9 @@ class ActiveObjects:
         }
 
         for o in all_objects:
-            # True only after dwell is confirmed for this ID — NOT merely
-            # being inside a dual-mode zone that also has intrusion (those
-            # enter current_zones immediately).
+            # Loitering is ONLY complete when the tracker confirmed dwell.
+            # Never treat "in current_zones" as loitering — dual-mode zones
+            # put tracks in current_zones instantly for intrusion.
             confirmed_zones = set(o.get("zone_loitering_confirmed") or [])
             in_completed_loitering = False
             for zone_name in confirmed_zones:
@@ -370,21 +370,6 @@ class ActiveObjects:
                 ):
                     in_completed_loitering = True
                     break
-            if not in_completed_loitering:
-                for zone_name in o.get("current_zones", []):
-                    zone = camera_config.zones.get(zone_name)
-                    if (
-                        zone
-                        and zone.loitering.enabled
-                        and not getattr(zone.intrusion, "enabled", False)
-                        and (
-                            len(zone.loitering.objects) == 0
-                            or o["label"] in zone.loitering.objects
-                        )
-                    ):
-                        # Loitering-only zones: membership implies dwell done
-                        in_completed_loitering = True
-                        break
 
             if (
                 o["motionless_count"] >= camera_config.detect.stationary.threshold
@@ -434,11 +419,11 @@ class ActiveObjects:
                     behavior_entered = True
                     break
 
-            # Completed dwell — verify BEFORE intrusion so a person who has
-            # loitered in cam-3 is filed under Loitering, not Intrusion/Alerts.
+            # LOITERING — only after confirmed in-zone dwell (>= loitering_time).
+            # Never start from current_zones alone (intrusion shares that list).
             is_loitering = False
             failed_verification = False
-            for zone_name in o["current_zones"]:
+            for zone_name in sorted(loiter_confirmed):
                 zone = camera_config.zones.get(zone_name)
                 if not zone or not zone.loitering.enabled:
                     continue
@@ -448,50 +433,40 @@ class ActiveObjects:
                 ):
                     continue
 
+                # Hard gate: in-zone accumulated seconds must meet loitering_time
+                dwell_map = o.get("zone_loitering_dwell") or {}
+                try:
+                    measured = float(dwell_map.get(zone_name) or 0)
+                except (TypeError, ValueError):
+                    measured = 0.0
+                required = float(zone.loitering.loitering_time)
+                if measured + 0.05 < required:
+                    continue
+
                 if loitering_engine is not None:
+                    # Grace hold outside zone: keep card, do not re-burn cooldown
+                    in_zone_now = zone_name in (o.get("current_zones") or [])
                     verdict = loitering_engine.evaluate(
                         o,
                         camera_config,
                         zone_name,
                         now=frame_time,
-                        enforce_cooldown=enforce_loitering_cooldown,
+                        enforce_cooldown=(
+                            enforce_loitering_cooldown and in_zone_now
+                        ),
                     )
                     if not verdict.accepted:
                         failed_verification = True
-                        break
+                        continue
                     self.loitering_verdicts[o["id"]] = verdict
 
                 is_loitering = True
                 break
 
-            # Also accept confirmed loitering held on this ID during grace
-            # (outside current_zones) so the card stays loitering, not alert.
-            if not is_loitering and not failed_verification and loiter_confirmed:
-                for zone_name in sorted(loiter_confirmed):
-                    zone = camera_config.zones.get(zone_name)
-                    if not zone or not zone.loitering.enabled:
-                        continue
-                    if loitering_engine is not None:
-                        verdict = loitering_engine.evaluate(
-                            o,
-                            camera_config,
-                            zone_name,
-                            now=frame_time,
-                            enforce_cooldown=False,
-                        )
-                        if not verdict.accepted:
-                            failed_verification = True
-                            break
-                        self.loitering_verdicts[o["id"]] = verdict
-                    is_loitering = True
-                    break
-
-            # Dual-zone cameras: a person may be in BOTH an intrusion zone and a
-            # loitering zone at once. Tag both — parallel review lanes publish
-            # separate Intrusion and Loitering cards (not one-or-the-other).
             if is_loitering:
                 self.categorized_objects["loitering"].append(o)
 
+            # INTRUSION — instant on zone enter (separate lane, never waits).
             is_intrusion = False
             for zone_name in o["current_zones"]:
                 zone = camera_config.zones.get(zone_name)
