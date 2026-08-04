@@ -16,6 +16,7 @@ def _camera(loitering_kwargs=None):
         max_displacement_ratio=0.35,
         objects=[],
         zone_weight=0.25,
+        min_risk_score=0.65,
         after_hours_boost=False,
         business_hours_start=8,
         business_hours_end=18,
@@ -172,6 +173,21 @@ def test_denylist_forces_critical():
     assert verdict.identity == "Watchlist_Person"
 
 
+def test_rejects_below_min_risk_score():
+    engine = LoiteringEngine()
+    # Low zone weight + non-stationary limited movement keeps risk under 0.65
+    path = [((0.45, 0.5), 1.0), ((0.5, 0.5), 2.0), ((0.55, 0.52), 3.0)]
+    verdict = engine.evaluate(
+        _obj(motionless_count=0, path_data=path, score=0.55),
+        _camera({"zone_weight": 0.0, "min_risk_score": 0.65, "min_path_points": 1}),
+        "lobby",
+        now=1000.0,
+    )
+    assert not verdict.accepted
+    assert "risk_below_threshold" in verdict.reason_codes
+    assert verdict.risk_score < 0.65
+
+
 def test_adaptive_suppresses_info_when_busy():
     engine = LoiteringEngine()
     cam = _camera(
@@ -181,6 +197,7 @@ def test_adaptive_suppresses_info_when_busy():
             "adaptive_lookback_seconds": 3600,
             "adaptive_suppress_info_when_busy": True,
             "zone_weight": 0.0,  # keep risk in info band
+            "min_risk_score": 0.0,  # allow info-level so adaptive gate is tested
             "after_hours_boost": False,
         }
     )

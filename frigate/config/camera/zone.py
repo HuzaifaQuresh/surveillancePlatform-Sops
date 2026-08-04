@@ -88,6 +88,15 @@ class LoiteringConfig(BaseModel):
         le=1.0,
         title="Risk contribution for this zone's criticality (higher = more critical area).",
     )
+    min_risk_score: float = Field(
+        default=0.65,
+        ge=0.0,
+        le=1.0,
+        title=(
+            "Minimum risk score required after dwell to accept a loitering alert. "
+            "Matches alert bands: info < 0.65, elevated >= 0.65, critical >= 0.85."
+        ),
+    )
     after_hours_boost: bool = Field(
         default=True,
         title="Increase risk score outside business hours.",

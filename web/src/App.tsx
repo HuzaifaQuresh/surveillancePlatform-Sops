@@ -84,14 +84,17 @@ function DefaultAppView() {
               }
             >
               <Route index element={<Live />} />
-              <Route path="/review" element={<Events />} />
+              <Route
+                path="/review"
+                element={<Events defaultSeverity="alert" />}
+              />
               <Route
                 path="/intrusion"
-                element={<Events defaultAlertSubTab="intrusion" />}
+                element={<Events defaultSeverity="intrusion" />}
               />
               <Route
                 path="/loitering"
-                element={<Events defaultAlertSubTab="loitering" />}
+                element={<Events defaultSeverity="loitering" />}
               />
               <Route path="/explore" element={<Explore />} />
               <Route path="/export" element={<Exports />} />

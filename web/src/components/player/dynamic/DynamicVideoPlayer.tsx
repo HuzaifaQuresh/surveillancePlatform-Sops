@@ -40,6 +40,11 @@ type DynamicVideoPlayerProps = {
   setFullResolution: React.Dispatch<React.SetStateAction<VideoResolutionType>>;
   toggleFullscreen: () => void;
   containerRef?: React.MutableRefObject<HTMLDivElement | null>;
+  /** When hour recordings are gone, play the linked object event instead. */
+  fallbackEventId?: string;
+  fallbackPosterUrl?: string;
+  /** Seconds into the event clip where the alert actually starts. */
+  fallbackClipSeekSeconds?: number;
 };
 export default function DynamicVideoPlayer({
   className,
@@ -58,6 +63,9 @@ export default function DynamicVideoPlayer({
   setFullResolution,
   toggleFullscreen,
   containerRef,
+  fallbackEventId,
+  fallbackPosterUrl,
+  fallbackClipSeekSeconds = 0,
 }: DynamicVideoPlayerProps) {
   const { t } = useTranslation(["components/player"]);
   const apiHost = useApiHost();
@@ -121,7 +129,12 @@ export default function DynamicVideoPlayer({
 
   useEffect(() => {
     if (!isScrubbing) {
-      setLoadingTimeout(setTimeout(() => setIsLoading(true), 1000));
+      setLoadingTimeout(
+        setTimeout(() => {
+          // Don't flip back into loading if HLS already resolved.
+          setIsLoading(() => !(source || noRecording));
+        }, 1000),
+      );
     }
 
     return () => {
@@ -134,11 +147,18 @@ export default function DynamicVideoPlayer({
   }, [camera, isScrubbing]);
 
   const onPlayerLoaded = useCallback(() => {
+    setIsLoading(false);
+    setIsBuffering(false);
+    if (loadingTimeout) {
+      clearTimeout(loadingTimeout);
+    }
+
     if (!controller || !startTimestamp) {
       return;
     }
 
     controller.seekToTimestamp(startTimestamp, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startTimestamp, controller]);
 
   const onTimeUpdate = useCallback(
@@ -190,6 +210,11 @@ export default function DynamicVideoPlayer({
     if (!recordings?.length) {
       if (recordings?.length == 0) {
         setNoRecording(true);
+        setIsLoading(false);
+        setIsBuffering(false);
+        if (loadingTimeout) {
+          clearTimeout(loadingTimeout);
+        }
       }
 
       return;
@@ -227,7 +252,11 @@ export default function DynamicVideoPlayer({
       playerRef.current.autoplay = !isScrubbing;
     }
 
-    setLoadingTimeout(setTimeout(() => setIsLoading(true), 1000));
+    // Only show loading overlay until HLS resolves — never force it back
+    // on after the player has already loaded a source.
+    if (!source) {
+      setLoadingTimeout(setTimeout(() => setIsLoading(true), 1000));
+    }
 
     controller.newPlayback({
       recordings: recordings ?? [],
@@ -237,6 +266,25 @@ export default function DynamicVideoPlayer({
     // we only want this to change when controller or recordings update
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [controller, recordings]);
+
+  useEffect(() => {
+    if (!source || noRecording || isScrubbing) {
+      return;
+    }
+
+    // If HLS never produces frames (rotated/missing segment files), fall back
+    // to the linked object event clip / gif so intrusion & loitering still play.
+    const timer = setTimeout(() => {
+      const video = playerRef.current;
+      if (video && video.videoWidth === 0 && video.readyState < 2) {
+        setNoRecording(true);
+        setIsLoading(false);
+        setIsBuffering(false);
+      }
+    }, 3500);
+
+    return () => clearTimeout(timer);
+  }, [source, noRecording, isScrubbing, startTimestamp]);
 
   const inpointOffset = useMemo(
     () => calculateInpointOffset(recordingParams.after, (recordings || [])[0]),
@@ -276,7 +324,7 @@ export default function DynamicVideoPlayer({
         <HlsVideoPlayer
           videoRef={playerRef}
           containerRef={containerRef}
-          visible={!(isScrubbing || isLoading)}
+          visible={!(isScrubbing || (isLoading && !source))}
           currentSource={source}
           hotKeys={hotKeys}
           supportsFullscreen={supportsFullscreen}
@@ -307,6 +355,11 @@ export default function DynamicVideoPlayer({
           onError={(error) => {
             if (error == "stalled" && !isScrubbing) {
               setIsBuffering(true);
+            } else if (error == "startup") {
+              // HLS failed to start → event clip / gif fallback
+              setNoRecording(true);
+              setIsLoading(false);
+              setIsBuffering(false);
             }
           }}
           isDetailMode={isDetailMode}
@@ -317,7 +370,11 @@ export default function DynamicVideoPlayer({
       <PreviewPlayer
         className={cn(
           className,
-          isScrubbing || isLoading ? "visible" : "hidden",
+          // Scrub preview only while scrubbing, or while waiting for HLS.
+          // Never cover an already-loaded source with "No Preview Found".
+          (isScrubbing || (isLoading && !source)) && !noRecording
+            ? "visible"
+            : "hidden",
         )}
         camera={camera}
         timeRange={timeRange}
@@ -328,14 +385,111 @@ export default function DynamicVideoPlayer({
           setPreviewController(previewController)
         }
       />
-      {!isScrubbing && (isLoading || isBuffering) && !noRecording && (
+      {!isScrubbing && (isLoading || isBuffering) && !noRecording && !source && (
         <ActivityIndicator className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" />
       )}
-      {!isScrubbing && !isLoading && noRecording && (
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-          {t("noRecordingsFoundForThisTime")}
-        </div>
+      {!isScrubbing && noRecording && (
+        <EventRecordingFallback
+          apiHost={apiHost}
+          eventId={fallbackEventId}
+          posterUrl={fallbackPosterUrl}
+          emptyLabel={t("noRecordingsFoundForThisTime")}
+          clipSeekSeconds={fallbackClipSeekSeconds}
+        />
       )}
     </>
+  );
+}
+
+function EventRecordingFallback({
+  apiHost,
+  eventId,
+  posterUrl,
+  emptyLabel,
+  clipSeekSeconds = 0,
+}: {
+  apiHost: string;
+  eventId?: string;
+  posterUrl?: string;
+  emptyLabel: string;
+  clipSeekSeconds?: number;
+}) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [mode, setMode] = useState<"clip" | "gif" | "empty">(
+    eventId ? "clip" : "empty",
+  );
+
+  useEffect(() => {
+    setMode(eventId ? "clip" : "empty");
+  }, [eventId]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || mode !== "clip") {
+      return;
+    }
+
+    const seekToAlert = () => {
+      if (!Number.isFinite(video.duration) || video.duration <= 0) {
+        video.play().catch(() => {});
+        return;
+      }
+      if (clipSeekSeconds > 0.25 && clipSeekSeconds < video.duration - 0.5) {
+        video.currentTime = clipSeekSeconds;
+      } else {
+        video.currentTime = 0;
+      }
+      video.play().catch(() => {});
+    };
+
+    video.addEventListener("loadedmetadata", seekToAlert);
+    if (video.readyState >= 1) {
+      seekToAlert();
+    }
+    return () => video.removeEventListener("loadedmetadata", seekToAlert);
+  }, [clipSeekSeconds, mode, eventId]);
+
+  if (!eventId || mode === "empty") {
+    return (
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/80 p-4 text-center">
+        {posterUrl ? (
+          <img
+            src={posterUrl}
+            alt=""
+            className="max-h-[70%] max-w-full object-contain"
+          />
+        ) : null}
+        <div className="text-sm text-white/90">{emptyLabel}</div>
+      </div>
+    );
+  }
+
+  if (mode === "gif") {
+    return (
+      <div className="absolute inset-0 flex items-center justify-center bg-black">
+        <img
+          className="max-h-full max-w-full object-contain"
+          src={`${apiHost}api/events/${eventId}/preview.gif`}
+          alt=""
+          onError={() => setMode("empty")}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="absolute inset-0 flex items-center justify-center bg-black">
+      <video
+        ref={videoRef}
+        className="max-h-full max-w-full object-contain"
+        src={`${apiHost}api/events/${eventId}/clip.mp4`}
+        poster={posterUrl}
+        controls
+        autoPlay
+        muted
+        playsInline
+        onError={() => setMode("gif")}
+      />
+    </div>
   );
 }

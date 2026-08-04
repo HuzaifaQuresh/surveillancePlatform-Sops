@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { TrackingDetailsSequence } from "@/types/timeline";
+import {
+  LifecycleClassType,
+  TrackingDetailsSequence,
+} from "@/types/timeline";
 import { getLifecycleItemDescription } from "@/utils/lifecycleUtil";
 import { useDetailStream } from "@/context/detail-stream-context";
 import scrollIntoView from "scroll-into-view-if-needed";
@@ -544,7 +547,7 @@ function ReviewGroup({
               )}
               {intrusionMeta && (
                 <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span className="rounded bg-red-500/20 px-1.5 py-0.5 font-medium uppercase text-red-700 dark:text-red-300">
+                  <span className="rounded bg-rose-500/20 px-1.5 py-0.5 font-medium uppercase text-rose-700 dark:text-rose-300">
                     intrusion
                   </span>
                   {(intrusionMeta.zone || review.data?.zones?.[0]) && (
@@ -703,52 +706,219 @@ function EventList({
       return out;
     };
 
-    // Loitering: detect → enter → loiter → leave → gone
+    // Loitering event details: exactly three steps — enter → loitering → left.
+    // Enter time must be dwell-seconds before loitering occurred (not the same stamp).
     if (review.severity === "loitering") {
-      const LOITER_STORY = new Set([
-        "visible",
-        "entered_zone",
-        "loitering",
-        "left_zone",
-        "gone",
-      ]);
-      const story = inWindow.filter((t) => LOITER_STORY.has(t.class_type));
-      const hasZoneLifecycle = story.some(
-        (t) =>
-          t.class_type === "entered_zone" ||
-          t.class_type === "loitering" ||
-          t.class_type === "left_zone",
+      const zones =
+        review.data?.zones?.length > 0
+          ? review.data.zones
+          : review.data?.metadata?.zone
+            ? [review.data.metadata.zone]
+            : [];
+
+      const dwellSeconds = Math.max(
+        0,
+        Number(review.data?.metadata?.dwell_seconds ?? 0) || 0,
       );
-      if (!hasZoneLifecycle) {
+      const metaEnter = Number(review.data?.metadata?.enter_time);
+      const metaLoiter = Number(review.data?.metadata?.loitering_time);
+
+      const enters = inWindow.filter(
+        (t) => t.class_type === LifecycleClassType.ENTERED_ZONE,
+      );
+      const loiters = inWindow.filter(
+        (t) => t.class_type === LifecycleClassType.LOITERING,
+      );
+      const leaves = inWindow.filter(
+        (t) => t.class_type === LifecycleClassType.LEFT_ZONE,
+      );
+
+      const pickForZones = (rows: TrackingDetailsSequence[]) => {
+        if (!rows.length) {
+          return undefined;
+        }
+        if (!zones.length) {
+          return rows[0];
+        }
+        return (
+          rows.find((r) =>
+            (r.data?.zones ?? []).some((z) => zones.includes(z)),
+          ) ?? rows[0]
+        );
+      };
+
+      let enter = pickForZones(enters);
+      const loiter = pickForZones(loiters);
+      const left = pickForZones(leaves);
+
+      if (!loiter && !enter && !left) {
         return [];
       }
-      return dedupeStory(story);
+
+      // Loitering-occurred timestamp (when dwell + risk were accepted).
+      const loiterTs =
+        (Number.isFinite(metaLoiter) && metaLoiter > 0
+          ? metaLoiter
+          : undefined) ??
+        loiter?.timestamp ??
+        review.start_time ??
+        enter?.timestamp ??
+        Date.now() / 1000;
+
+      // Enter must be ~dwell seconds earlier. Prefer metadata enter_time, then
+      // a real enter row that is meaningfully earlier; otherwise derive from dwell.
+      const expectedEnterTs =
+        Number.isFinite(metaEnter) && metaEnter > 0
+          ? metaEnter
+          : loiterTs - Math.max(dwellSeconds, 1);
+
+      if (enter) {
+        const gap = loiterTs - enter.timestamp;
+        // If enter was stamped at the same moment as loitering, correct it.
+        if (dwellSeconds > 0 && gap < dwellSeconds * 0.5) {
+          enter = {
+            ...enter,
+            timestamp: expectedEnterTs,
+          };
+        }
+      } else if (loiter) {
+        enter = {
+          ...loiter,
+          class_type: LifecycleClassType.ENTERED_ZONE,
+          timestamp: expectedEnterTs,
+          data: {
+            ...loiter.data,
+            zones: loiter.data?.zones?.length ? loiter.data.zones : zones,
+          },
+        };
+      }
+
+      const story: TrackingDetailsSequence[] = [];
+      if (enter) {
+        story.push(enter);
+      }
+      if (loiter) {
+        // Ensure loitering stamp stays after enter by at least the dwell gap.
+        const minLoiterTs = (enter?.timestamp ?? expectedEnterTs) + Math.max(dwellSeconds, 1);
+        story.push(
+          loiter.timestamp + 0.05 < minLoiterTs
+            ? { ...loiter, timestamp: Math.max(loiterTs, minLoiterTs) }
+            : loiter,
+        );
+      }
+      if (left) {
+        story.push(left);
+      } else if (loiter && review.end_time) {
+        story.push({
+          ...loiter,
+          class_type: LifecycleClassType.LEFT_ZONE,
+          timestamp: Math.max(review.end_time, loiterTs + 0.1),
+          data: {
+            ...loiter.data,
+            zones: loiter.data?.zones?.length ? loiter.data.zones : zones,
+          },
+        });
+      }
+
+      return story;
     }
 
-    // Intrusion: detect → enter → intrusion → leave → gone
+    // Intrusion event details: exactly two steps — intrusion (instant) → left.
+    // Loitering story above is intentionally untouched.
     if (review.severity === "intrusion") {
-      const INTRUSION_STORY = new Set([
-        "visible",
-        "entered_zone",
-        "intrusion",
-        "left_zone",
-        "gone",
-      ]);
-      const story = inWindow.filter((t) => INTRUSION_STORY.has(t.class_type));
-      const hasZoneLifecycle = story.some(
-        (t) =>
-          t.class_type === "entered_zone" ||
-          t.class_type === "intrusion" ||
-          t.class_type === "left_zone",
+      const zones =
+        review.data?.zones?.length > 0
+          ? review.data.zones
+          : review.data?.metadata?.zone
+            ? [review.data.metadata.zone]
+            : [];
+
+      const pickForZones = (rows: TrackingDetailsSequence[]) => {
+        if (!rows.length) {
+          return undefined;
+        }
+        if (!zones.length) {
+          return rows[0];
+        }
+        return (
+          rows.find((r) =>
+            (r.data?.zones ?? []).some((z) => zones.includes(z)),
+          ) ?? rows[0]
+        );
+      };
+
+      const intrusionRow =
+        pickForZones(
+          inWindow.filter((t) => t.class_type === LifecycleClassType.INTRUSION),
+        ) ??
+        // Fall back to entered_zone if intrusion row missing (same instant).
+        pickForZones(
+          inWindow.filter(
+            (t) => t.class_type === LifecycleClassType.ENTERED_ZONE,
+          ),
+        );
+      const left = pickForZones(
+        inWindow.filter((t) => t.class_type === LifecycleClassType.LEFT_ZONE),
       );
-      if (!hasZoneLifecycle) {
+
+      if (!intrusionRow && !left) {
         return [];
       }
+
+      const story: TrackingDetailsSequence[] = [];
+
+      if (intrusionRow) {
+        story.push({
+          ...intrusionRow,
+          class_type: LifecycleClassType.INTRUSION,
+          timestamp: intrusionRow.timestamp ?? review.start_time,
+          data: {
+            ...intrusionRow.data,
+            zones: intrusionRow.data?.zones?.length
+              ? intrusionRow.data.zones
+              : zones,
+          },
+        });
+      } else if (review.start_time) {
+        // Card exists ⇒ intrusion already fired at segment start.
+        story.push({
+          camera: review.camera,
+          timestamp: review.start_time,
+          class_type: LifecycleClassType.INTRUSION,
+          source_id: event.id,
+          source: "tracked_object",
+          data: {
+            camera: review.camera,
+            label: event.label || "person",
+            score: 0,
+            sub_label: "",
+            region: [0, 0, 1, 1],
+            attribute: "",
+            zones,
+          },
+        });
+      }
+
+      if (left) {
+        story.push(left);
+      } else if (review.end_time && story.length > 0) {
+        const base = story[0];
+        story.push({
+          ...base,
+          class_type: LifecycleClassType.LEFT_ZONE,
+          timestamp: Math.max(review.end_time, (base.timestamp ?? 0) + 0.1),
+          data: {
+            ...base.data,
+            zones: base.data?.zones?.length ? base.data.zones : zones,
+          },
+        });
+      }
+
       return dedupeStory(story);
     }
 
     return inWindow;
-  }, [fullTimeline, review]);
+  }, [fullTimeline, review, event.id, event.label]);
 
   const label =
     event.sub_label || getTranslatedLabel(event.label, event.data.type);
@@ -908,7 +1078,8 @@ function LifecycleItem({
   annotationOffset,
   isTimelineActive = false,
 }: LifecycleItemProps) {
-  const { t } = useTranslation("views/events");
+  // Subscribe to explore so lifecycle strings re-render after locale load.
+  const { t } = useTranslation(["views/events", "views/explore"]);
   const { data: config } = useSWR<FrigateConfig>("config");
 
   const aspectRatio = useMemo(() => {
@@ -1138,22 +1309,91 @@ function ObjectTimeline({
       return fullTimeline;
     }
 
-    return fullTimeline
-      .filter(
-        (t) =>
-          t.timestamp >= review.start_time - REVIEW_PADDING &&
-          (review.end_time == undefined ||
-            t.timestamp <= review.end_time + REVIEW_PADDING),
-      )
-      .map((event) => ({
-        ...event,
-        data: {
-          ...event.data,
-          zones_friendly_names: event.data?.zones?.map((zone) =>
-            resolveZoneName(config, zone),
+    const inWindow = fullTimeline.filter(
+      (t) =>
+        t.timestamp >= review.start_time - REVIEW_PADDING &&
+        (review.end_time == undefined ||
+          t.timestamp <= review.end_time + REVIEW_PADDING),
+    );
+
+    // Keep intrusion details to intrusion → left even if EventList prefetch
+    // was bypassed (direct ObjectTimeline fetch path).
+    if (review.severity === "intrusion") {
+      const zones =
+        review.data?.zones?.length > 0
+          ? review.data.zones
+          : review.data?.metadata?.zone
+            ? [review.data.metadata.zone]
+            : [];
+      const pickForZones = (rows: TrackingDetailsSequence[]) => {
+        if (!rows.length) return undefined;
+        if (!zones.length) return rows[0];
+        return (
+          rows.find((r) =>
+            (r.data?.zones ?? []).some((z) => zones.includes(z)),
+          ) ?? rows[0]
+        );
+      };
+      const intrusionRow =
+        pickForZones(
+          inWindow.filter((t) => t.class_type === LifecycleClassType.INTRUSION),
+        ) ??
+        pickForZones(
+          inWindow.filter(
+            (t) => t.class_type === LifecycleClassType.ENTERED_ZONE,
           ),
-        },
-      }));
+        );
+      const left = pickForZones(
+        inWindow.filter((t) => t.class_type === LifecycleClassType.LEFT_ZONE),
+      );
+      const story: TrackingDetailsSequence[] = [];
+      if (intrusionRow) {
+        story.push({
+          ...intrusionRow,
+          class_type: LifecycleClassType.INTRUSION,
+          data: {
+            ...intrusionRow.data,
+            zones: intrusionRow.data?.zones?.length
+              ? intrusionRow.data.zones
+              : zones,
+            zones_friendly_names: (
+              intrusionRow.data?.zones?.length
+                ? intrusionRow.data.zones
+                : zones
+            ).map((zone) => resolveZoneName(config, zone)),
+          },
+        });
+      }
+      if (left) {
+        story.push({
+          ...left,
+          data: {
+            ...left.data,
+            zones_friendly_names: (left.data?.zones ?? zones).map((zone) =>
+              resolveZoneName(config, zone),
+            ),
+          },
+        });
+      } else if (review.end_time && story.length > 0) {
+        const base = story[0];
+        story.push({
+          ...base,
+          class_type: LifecycleClassType.LEFT_ZONE,
+          timestamp: Math.max(review.end_time, (base.timestamp ?? 0) + 0.1),
+        });
+      }
+      return story;
+    }
+
+    return inWindow.map((event) => ({
+      ...event,
+      data: {
+        ...event.data,
+        zones_friendly_names: event.data?.zones?.map((zone) =>
+          resolveZoneName(config, zone),
+        ),
+      },
+    }));
   }, [config, fullTimeline, review]);
 
   if (!prefetchedTimeline && isValidating && (!timeline || timeline.length === 0)) {

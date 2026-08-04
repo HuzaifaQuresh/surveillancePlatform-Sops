@@ -129,6 +129,45 @@ class TimelineProcessor(threading.Thread):
             return True
 
         if event_type == EventStateEnum.end:
+            # Close loitering stories cleanly: if dwell was confirmed and the
+            # track ends, emit left_zone so event details always get step 3.
+            confirmed = sorted(
+                set((prev_event_data or {}).get("zone_loitering_confirmed") or [])
+                | set(event_data.get("zone_loitering_confirmed") or [])
+            )
+            if confirmed:
+                left_entry = {
+                    Timeline.timestamp: event_data["frame_time"],
+                    Timeline.camera: timeline_entry[Timeline.camera],
+                    Timeline.source: timeline_entry[Timeline.source],
+                    Timeline.source_id: timeline_entry[Timeline.source_id],
+                    Timeline.class_type: "left_zone",
+                    Timeline.data: {
+                        **timeline_entry[Timeline.data],
+                        "zones": confirmed,
+                    },
+                }
+                self.insert_or_save(left_entry, prev_event_data, event_data)
+
+            # Close intrusion stories: if still latched when track ends, emit left.
+            latched = sorted(
+                set((prev_event_data or {}).get("zone_intrusion_latched") or [])
+                | set(event_data.get("zone_intrusion_latched") or [])
+            )
+            if latched:
+                left_intr = {
+                    Timeline.timestamp: event_data["frame_time"],
+                    Timeline.camera: timeline_entry[Timeline.camera],
+                    Timeline.source: timeline_entry[Timeline.source],
+                    Timeline.source_id: timeline_entry[Timeline.source_id],
+                    Timeline.class_type: "left_zone",
+                    Timeline.data: {
+                        **timeline_entry[Timeline.data],
+                        "zones": latched,
+                    },
+                }
+                self.insert_or_save(left_intr, prev_event_data, event_data)
+
             timeline_entry[Timeline.class_type] = "gone"
             self.insert_or_save(timeline_entry, prev_event_data, event_data)
             return True
@@ -166,14 +205,14 @@ class TimelineProcessor(threading.Thread):
         if newly_confirmed:
             entries.append(_clone("loitering", newly_confirmed))
 
-        # Intrusion lifecycle (sticky per person ID): enter → intrusion → left.
+        # Intrusion lifecycle (sticky per person ID): intrusion (instant) → left.
+        # No separate "entered_zone" row — alert fires immediately as intrusion.
         # Driven by latch, not current_zones flicker, so rows never spam.
         prev_intrusion = set(prev_event_data.get("zone_intrusion_latched") or [])
         curr_intrusion = set(event_data.get("zone_intrusion_latched") or [])
         new_intrusion = sorted(curr_intrusion - prev_intrusion)
         left_intrusion = sorted(prev_intrusion - curr_intrusion)
         if new_intrusion:
-            entries.append(_clone("entered_zone", new_intrusion))
             entries.append(_clone("intrusion", new_intrusion))
         if left_intrusion:
             entries.append(_clone("left_zone", left_intrusion))

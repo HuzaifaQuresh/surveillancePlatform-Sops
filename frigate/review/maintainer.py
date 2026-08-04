@@ -332,6 +332,16 @@ class PendingReviewSegment:
 
 
 class ActiveObjects:
+    """Categorize tracks into independent review lanes.
+
+    Mode contract (zone flags drive behavior; never mix rules):
+
+    1) LOITERING ONLY  — alert only after in-zone dwell >= loitering_time
+    2) INTRUSION ONLY  — alert instantly on zone enter / latch
+    3) BOTH ON SAME ZONE/CAMERA — intrusion instant AND loitering after dwell,
+       as two parallel cards (never block each other)
+    """
+
     def __init__(
         self,
         frame_time: float,
@@ -371,29 +381,53 @@ class ActiveObjects:
                     in_completed_loitering = True
                     break
 
+            # Intrusion candidates must never be filtered out — enter = instant.
+            intrusion_latched = set(o.get("zone_intrusion_latched") or [])
+            current_zones = set(o.get("current_zones") or [])
+            in_intrusion = False
+            for zone_name in current_zones | intrusion_latched:
+                zone = camera_config.zones.get(zone_name)
+                if not zone or not zone.intrusion.enabled:
+                    continue
+                if (
+                    len(zone.intrusion.objects) == 0
+                    or o["label"] in zone.intrusion.objects
+                ):
+                    in_intrusion = True
+                    break
+
+            has_loiter_pending = bool(
+                o.get("pending_loitering")
+                or o.get("zone_loitering_active")
+                or confirmed_zones
+            )
+
             if (
                 o["motionless_count"] >= camera_config.detect.stationary.threshold
-                and not o["pending_loitering"]
+                and not has_loiter_pending
                 and not in_completed_loitering
+                and not in_intrusion
             ):
-                # no stationary objects unless pending/completed loitering
+                # no stationary objects unless behavior-zone activity
                 continue
 
-            if o["position_changes"] == 0:
-                # object must have moved at least once
+            if (
+                o["position_changes"] == 0
+                and not in_intrusion
+                and not has_loiter_pending
+                and not in_completed_loitering
+            ):
+                # New tracks that have not "moved" yet still count for
+                # intrusion/loitering zone membership.
                 continue
 
             # Stationary objects are only refreshed on an interval, so their
-            # frame_time often lags the current frame. Loitering candidates
-            # (pending dwell, confirmed, or grace-held state) must still be
-            # evaluated every cycle or desk/sit dwell never becomes a review.
-            is_loitering_candidate = bool(
-                o.get("pending_loitering")
-                or in_completed_loitering
-                or o.get("zone_loitering_active")
-                or o.get("zone_loitering_confirmed")
+            # frame_time often lags the current frame. Behavior-zone tracks
+            # must still be evaluated every cycle.
+            is_behavior_candidate = bool(
+                has_loiter_pending or in_completed_loitering or in_intrusion
             )
-            if o["frame_time"] != frame_time and not is_loitering_candidate:
+            if o["frame_time"] != frame_time and not is_behavior_candidate:
                 # object must be detected in this frame
                 continue
 
@@ -402,7 +436,7 @@ class ActiveObjects:
                 continue
 
             # Behavior-zone state on this track (pending dwell / confirmed /
-            # grace). These must never fall through to Object Alerts.
+            # grace / intrusion). These must never fall through to Object Alerts.
             loiter_active = set(o.get("zone_loitering_active") or [])
             loiter_confirmed = set(o.get("zone_loitering_confirmed") or [])
             has_loiter_state = bool(
@@ -466,17 +500,19 @@ class ActiveObjects:
             if is_loitering:
                 self.categorized_objects["loitering"].append(o)
 
-            # INTRUSION — instant on zone enter (separate lane, never waits).
+            # INTRUSION — instant on zone enter / latch (never waits for dwell).
+            # Uses latched OR current membership so flicker does not drop the lane.
             is_intrusion = False
-            for zone_name in o["current_zones"]:
+            for zone_name in current_zones | intrusion_latched:
                 zone = camera_config.zones.get(zone_name)
-                if zone and zone.intrusion.enabled:
-                    if (
-                        len(zone.intrusion.objects) == 0
-                        or o["label"] in zone.intrusion.objects
-                    ):
-                        is_intrusion = True
-                        break
+                if not zone or not zone.intrusion.enabled:
+                    continue
+                if (
+                    len(zone.intrusion.objects) == 0
+                    or o["label"] in zone.intrusion.objects
+                ):
+                    is_intrusion = True
+                    break
             if is_intrusion:
                 self.categorized_objects["intrusion"].append(o)
 
@@ -489,6 +525,7 @@ class ActiveObjects:
                 or in_completed_loitering
                 or failed_verification
                 or behavior_entered
+                or in_intrusion
             ):
                 continue
 
@@ -585,6 +622,16 @@ class ActiveObjects:
         meta = verdict.to_metadata()
         meta["loitering_object_ids"] = [object_id]
         meta["primary_object_id"] = object_id
+        obj = self.loitering_object_by_id(object_id)
+        if obj is not None and verdict.dwell_seconds > 0:
+            try:
+                now_ts = float(obj.get("frame_time") or 0)
+            except (TypeError, ValueError):
+                now_ts = 0.0
+            if now_ts > 0:
+                # Enter stamp = loitering-accepted time minus measured in-zone dwell.
+                meta["enter_time"] = round(now_ts - float(verdict.dwell_seconds), 3)
+                meta["loitering_time"] = round(now_ts, 3)
         return meta
 
     def loitering_object_by_id(self, object_id: str) -> dict[str, Any] | None:
@@ -604,19 +651,27 @@ class ActiveObjects:
         obj = self.intrusion_object_by_id(object_id)
         if obj is None:
             return None
-        intrusion_zones = [
+        # Prefer sticky latch over flickering current_zones, and prefer
+        # intrusion-only zones when multiple are present.
+        latched_zones = [
+            z
+            for z in (obj.get("zone_intrusion_latched") or [])
+            if z in self.camera_config.zones
+            and getattr(self.camera_config.zones[z].intrusion, "enabled", False)
+        ]
+        current_intrusion = [
             z
             for z in (obj.get("current_zones") or [])
             if z in self.camera_config.zones
             and getattr(self.camera_config.zones[z].intrusion, "enabled", False)
         ]
-        if not intrusion_zones:
-            intrusion_zones = [
-                z
-                for z in (obj.get("zone_intrusion_latched") or [])
-                if z in self.camera_config.zones
-                and getattr(self.camera_config.zones[z].intrusion, "enabled", False)
-            ]
+        candidates = latched_zones or current_intrusion
+        dedicated = [
+            z
+            for z in candidates
+            if not getattr(self.camera_config.zones[z].loitering, "enabled", False)
+        ]
+        intrusion_zones = dedicated or candidates
         sub = obj.get("sub_label")
         identity = sub[0] if isinstance(sub, (list, tuple)) and sub else sub
         return {
@@ -845,14 +900,10 @@ class ReviewSegmentMaintainer(threading.Thread):
                 self._publish_segment_end(segment, prev_data)
                 return
 
-        if segment.severity == SeverityEnum.intrusion:
-            sticky_id = (segment.metadata or {}).get("primary_object_id")
-            if sticky_id and not self._primary_intrusion_alive(
-                sticky_id, objects, camera_config
-            ):
-                self._lock_intrusion_to_primary(segment, activity)
-                self._publish_segment_end(segment, prev_data)
-                return
+        # Intrusion must NOT end on a single missed frame — that produced
+        # 0.2s cards with no playable video/details. Lifetime is cut off
+        # below after last_intrusion_time + grace (same pattern as detection).
+        # Loitering early-close above is intentionally unchanged.
 
         # Lane-scoped activity: each card only cares about its own concept.
         # Intrusion and loitering never upgrade/steal each other.
@@ -1229,6 +1280,11 @@ class ReviewSegmentMaintainer(threading.Thread):
 
         if severity in (SeverityEnum.loitering, SeverityEnum.intrusion):
             primary = (metadata or {}).get("primary_object_id")
+            behavior_zone = (metadata or {}).get("zone")
+            # Card zone label must match the lane's zone — never mix the other
+            # camera zone into intrusion/loitering cards.
+            if behavior_zone:
+                zones = [behavior_zone]
             if primary and primary in detections:
                 detections = {primary: detections[primary]}
                 sub_labels = (
@@ -1244,7 +1300,8 @@ class ReviewSegmentMaintainer(threading.Thread):
                 if obj is not None:
                     detections = {primary: obj["label"]}
                     sub_labels = {}
-                    zones = list(obj.get("current_zones") or [])
+                    if not behavior_zone:
+                        zones = list(obj.get("current_zones") or [])
 
         if not detections:
             return

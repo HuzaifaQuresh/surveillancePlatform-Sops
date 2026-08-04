@@ -74,6 +74,8 @@ export type ReviewData = {
     loitering_object_ids?: string[];
     intrusion_object_ids?: string[];
     primary_object_id?: string;
+    enter_time?: number;
+    loitering_time?: number;
   };
 };
 
