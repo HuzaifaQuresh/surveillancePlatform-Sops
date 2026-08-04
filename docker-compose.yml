@@ -32,7 +32,7 @@ services:
       - .:/workspace/frigate:cached
       # Live-mount source so routing/architecture changes apply without image rebuild
       - ./frigate:/opt/frigate/frigate:cached
-      - ./web/dist:/opt/frigate/web:cached
+      # - ./web/dist:/opt/frigate/web:cached
       - /etc/localtime:/etc/localtime:ro
       - ./config:/config
       - ./debug:/media/frigate
