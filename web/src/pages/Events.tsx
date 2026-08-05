@@ -11,11 +11,9 @@ import {
   REVIEW_PADDING,
   ReviewFilter,
   ReviewSegment,
-  AlertSubTab,
   ReviewSeverity,
   ReviewSummary,
   SegmentedReviewData,
-  getAlertDashboardItems,
 } from "@/types/review";
 import { TimelineType } from "@/types/timeline";
 import {
@@ -28,62 +26,72 @@ import axios from "axios";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import useSWR from "swr";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
+/**
+ * Severity-native review pages:
+ *   /review     → object alerts only
+ *   /intrusion  → intrusion only
+ *   /loitering  → loitering only
+ *
+ * Dedicated routes lock their severity so tabs never mix or swap lanes.
+ */
 export default function Events({
   defaultSeverity = "alert",
-  defaultAlertSubTab = "alert",
 }: {
   defaultSeverity?: ReviewSeverity;
-  defaultAlertSubTab?: AlertSubTab;
 }) {
   const { t } = useTranslation(["views/events"]);
   const location = useLocation();
+  const navigate = useNavigate();
 
   const { data: config } = useSWR<FrigateConfig>("config", {
     revalidateOnFocus: false,
   });
   const timezone = useTimezone(config);
 
-  // recordings viewer
+  const routeSeverity = useMemo<ReviewSeverity | null>(() => {
+    if (location.pathname === "/intrusion") {
+      return "intrusion";
+    }
+    if (location.pathname === "/loitering") {
+      return "loitering";
+    }
+    if (location.pathname === "/review") {
+      return null; // allow detection / motion via query on /review
+    }
+    return defaultSeverity;
+  }, [location.pathname, defaultSeverity]);
 
   const [severity, setSeverity] = useOverlayState<ReviewSeverity>(
     "severity",
     defaultSeverity,
   );
 
-  const [alertSubTab, setAlertSubTab] = useOverlayState<AlertSubTab>(
-    "alertSubTab",
-    defaultAlertSubTab,
-  );
-
+  // Dedicated intrusion/loitering routes own their severity — never nest under alert.
   useEffect(() => {
-    if (location.pathname === "/intrusion") {
-      setSeverity("alert", true);
-      setAlertSubTab("intrusion", true);
-    } else if (location.pathname === "/loitering") {
-      setSeverity("alert", true);
-      setAlertSubTab("loitering", true);
+    if (!routeSeverity) {
+      return;
     }
-  }, [location.pathname, setSeverity, setAlertSubTab]);
+    if (severity !== routeSeverity) {
+      setSeverity(routeSeverity, true);
+    }
+  }, [routeSeverity, severity, setSeverity]);
 
-  // Legacy routes that used severity=intrusion|loitering directly
+  // Legacy deep-links only: /review?severity=intrusion|loitering → dedicated routes
   useEffect(() => {
-    if (severity === "intrusion") {
-      setSeverity("alert", true);
-      setAlertSubTab("intrusion", true);
-    } else if (severity === "loitering") {
-      setSeverity("alert", true);
-      setAlertSubTab("loitering", true);
+    if (location.pathname !== "/review") {
+      return;
     }
-  }, [severity, setSeverity, setAlertSubTab]);
+    const q = new URLSearchParams(location.search).get("severity");
+    if (q === "intrusion") {
+      navigate("/intrusion", { replace: true });
+    } else if (q === "loitering") {
+      navigate("/loitering", { replace: true });
+    }
+  }, [location.pathname, location.search, navigate]);
 
-  // Legacy "all" sub-tab merged every severity; it is now an alias of "alert"
-  useEffect(() => {
-    if (alertSubTab === "all") {
-      setAlertSubTab("alert", true);
-    }
-  }, [alertSubTab, setAlertSubTab]);
+  const activeSeverity = routeSeverity ?? severity ?? defaultSeverity;
 
   const [showReviewed, setShowReviewed] = useUserPersistence(
     "showReviewed",
@@ -113,6 +121,17 @@ export default function Events({
         if (resp.status == 200 && resp.data) {
           const startTime = resp.data.start_time - REVIEW_PADDING;
           const date = new Date(startTime * 1000);
+          const segSeverity = resp.data.severity as ReviewSeverity;
+
+          // Land on the correct dedicated route for the segment.
+          if (segSeverity === "intrusion" && location.pathname !== "/intrusion") {
+            navigate(`/intrusion?id=${reviewId}`, { replace: true });
+            return;
+          }
+          if (segSeverity === "loitering" && location.pathname !== "/loitering") {
+            navigate(`/loitering?id=${reviewId}`, { replace: true });
+            return;
+          }
 
           setReviewFilter({
             after: getBeginningOfDayTimestamp(date),
@@ -122,8 +141,12 @@ export default function Events({
             {
               camera: resp.data.camera,
               startTime,
-              severity: resp.data.severity,
-              timelineType: notificationTab,
+              severity: segSeverity,
+              // Intrusion / loitering open Detail story (not generic timeline).
+              timelineType:
+                segSeverity === "intrusion" || segSeverity === "loitering"
+                  ? "detail"
+                  : notificationTab,
             },
             true,
           );
@@ -142,9 +165,7 @@ export default function Events({
     } else {
       document.title = t("documentTitle");
     }
-  }, [recording, severity, t]);
-
-  // review filter
+  }, [recording, activeSeverity, t]);
 
   const [reviewFilter, setReviewFilter, reviewSearchParams] =
     useApiFilter<ReviewFilter>();
@@ -196,16 +217,12 @@ export default function Events({
     (newFilter: ReviewFilter) => {
       setReviewFilter(newFilter);
 
-      // update recording start time if filter
-      // was changed on recording page
       if (recording != undefined && newFilter.after != undefined) {
         setRecording({ ...recording, startTime: newFilter.after }, true);
       }
     },
     [recording, setRecording, setReviewFilter],
   );
-
-  // review paging
 
   const [beforeTs, setBeforeTs] = useState(Math.ceil(Date.now() / 1000));
   const last24Hours = useMemo(() => {
@@ -222,7 +239,6 @@ export default function Events({
     };
   }, [last24Hours, reviewSearchParams]);
 
-  // Refresh the time window when the active alert lane changes
   useEffect(() => {
     if (recording) {
       return;
@@ -235,26 +251,14 @@ export default function Events({
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [severity, alertSubTab]);
+  }, [activeSeverity]);
 
   const reviewSegmentFetcher = useCallback((key: Array<string> | string) => {
     const [path, params] = Array.isArray(key) ? key : [key, undefined];
     return axios.get(path, { params }).then((res) => res.data);
   }, []);
 
-  // Fetch each alert sub-tab with its own severity so loitering/intrusion
-  // cards are never crowded out of a mixed page by object alerts.
-  const fetchSeverity = useMemo<ReviewSeverity | undefined>(() => {
-    if (severity === "alert") {
-      const tab = alertSubTab === "all" ? "alert" : (alertSubTab ?? "alert");
-      if (tab === "loitering" || tab === "intrusion" || tab === "alert") {
-        return tab;
-      }
-      return "alert";
-    }
-    return severity;
-  }, [severity, alertSubTab]);
-
+  // Fetch exactly the active lane — never a mixed alert+intrusion+loitering page.
   const getKey = useCallback(() => {
     const params: Record<string, unknown> = {
       cameras: reviewSearchParams["cameras"],
@@ -263,12 +267,10 @@ export default function Events({
       reviewed: 1,
       before: reviewSearchParams["before"] || last24Hours.before,
       after: reviewSearchParams["after"] || last24Hours.after,
+      severity: activeSeverity,
     };
-    if (fetchSeverity) {
-      params.severity = fetchSeverity;
-    }
     return ["review", params];
-  }, [reviewSearchParams, last24Hours, fetchSeverity]);
+  }, [reviewSearchParams, last24Hours, activeSeverity]);
 
   const { data: reviews, mutate: updateSegments } = useSWR<ReviewSegment[]>(
     getKey,
@@ -291,7 +293,12 @@ export default function Events({
     const loiterings: ReviewSegment[] = [];
     const motion: ReviewSegment[] = [];
 
-    reviews?.forEach((segment) => {
+    reviews.forEach((segment) => {
+      // Defense-in-depth: drop any segment that does not match the active lane.
+      if (segment.severity !== activeSeverity) {
+        return;
+      }
+
       all.push(segment);
 
       switch (segment.severity) {
@@ -321,22 +328,16 @@ export default function Events({
       loitering: loiterings,
       significant_motion: motion,
     };
-  }, [reviews]);
+  }, [reviews, activeSeverity]);
 
   const currentItems = useMemo(() => {
-    if (!reviewItems || !severity) {
+    if (!reviewItems) {
       return null;
     }
 
-    let current;
-
-    if (reviewFilter?.showAll) {
-      current = reviewItems.all;
-    } else if (severity === "alert") {
-      current = getAlertDashboardItems(reviewItems, alertSubTab ?? "alert");
-    } else {
-      current = reviewItems[severity];
-    }
+    const current = reviewFilter?.showAll
+      ? reviewItems.all
+      : reviewItems[activeSeverity];
 
     if (!current || current.length == 0) {
       return [];
@@ -344,12 +345,10 @@ export default function Events({
 
     if (!showReviewed) {
       return current.filter((seg) => !seg.has_been_reviewed);
-    } else {
-      return current;
     }
-  }, [severity, alertSubTab, reviewFilter, showReviewed, reviewItems]);
 
-  // review summary
+    return current;
+  }, [activeSeverity, reviewFilter, showReviewed, reviewItems]);
 
   const { data: reviewSummary, mutate: updateSummary } = useSWR<ReviewSummary>(
     [
@@ -373,8 +372,6 @@ export default function Events({
     updateSummary();
   }, [updateSummary]);
 
-  // recordings summary
-
   const { data: recordingsSummary } = useSWR<RecordingsSummary>([
     "recordings/summary",
     {
@@ -383,7 +380,6 @@ export default function Events({
     },
   ]);
 
-  // preview videos
   const previewTimes = useMemo(() => {
     const startDate = new Date(selectedTimeRange.after * 1000);
     startDate.setUTCMinutes(0, 0, 0);
@@ -403,8 +399,6 @@ export default function Events({
       fetchPreviews: previewTimes != undefined,
     },
   );
-
-  // review status
 
   const markAllItemsAsReviewed = useCallback(
     async (currentItems: ReviewSegment[]) => {
@@ -529,8 +523,6 @@ export default function Events({
     [updateSegments, updateSummary],
   );
 
-  // selected items
-
   const selectedReviewData = useMemo(() => {
     if (!recording) {
       return undefined;
@@ -579,31 +571,31 @@ export default function Events({
         />
       );
     }
-  } else {
-    return (
-      <EventView
-        reviewItems={reviewItems}
-        currentReviewItems={currentItems}
-        reviewSummary={reviewSummary}
-        recordingsSummary={recordingsSummary}
-        relevantPreviews={allPreviews}
-        timeRange={selectedTimeRange}
-        filter={reviewFilter}
-        severity={severity ?? "alert"}
-        alertSubTab={alertSubTab ?? "alert"}
-        setAlertSubTab={setAlertSubTab}
-        startTime={startTime}
-        showReviewed={showReviewed ?? false}
-        setShowReviewed={setShowReviewed}
-        setSeverity={setSeverity}
-        markItemAsReviewed={markItemAsReviewed}
-        markAllItemsAsReviewed={markAllItemsAsReviewed}
-        onOpenRecording={setRecording}
-        pullLatestData={reloadData}
-        updateFilter={onUpdateFilter}
-      />
-    );
+    // recording set but reviews/config still loading — never blank the page
+    return <ActivityIndicator />;
   }
+
+  return (
+    <EventView
+      reviewItems={reviewItems}
+      currentReviewItems={currentItems}
+      reviewSummary={reviewSummary}
+      recordingsSummary={recordingsSummary}
+      relevantPreviews={allPreviews}
+      timeRange={selectedTimeRange}
+      filter={reviewFilter}
+      severity={activeSeverity}
+      startTime={startTime}
+      showReviewed={showReviewed ?? false}
+      setShowReviewed={setShowReviewed}
+      setSeverity={setSeverity}
+      markItemAsReviewed={markItemAsReviewed}
+      markAllItemsAsReviewed={markAllItemsAsReviewed}
+      onOpenRecording={setRecording}
+      pullLatestData={reloadData}
+      updateFilter={onUpdateFilter}
+    />
+  );
 }
 
 function getHoursAgo(hours: number): number {

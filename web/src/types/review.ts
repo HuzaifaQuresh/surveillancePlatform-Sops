@@ -9,7 +9,7 @@ export interface ReviewSegment {
   data: ReviewData;
 }
 
-export type ReviewSeverity = "alert" | "detection" | "significant_motion" | "intrusion" | "loitering";
+export type ReviewSeverity = "alert" | "detection" | "significant_motion" | "intrusion" | "loitering" | "fire_smoke";
 
 /**
  * Sub-filters inside the main Alerts dashboard (Review page).
@@ -73,7 +73,12 @@ export type ReviewData = {
     adaptive_busy?: boolean;
     loitering_object_ids?: string[];
     intrusion_object_ids?: string[];
+    fire_smoke_object_ids?: string[];
     primary_object_id?: string;
+    hazard_type?: string;
+    persistence_seconds?: number;
+    enter_time?: number;
+    loitering_time?: number;
   };
 };
 

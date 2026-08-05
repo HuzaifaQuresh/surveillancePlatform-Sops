@@ -3,6 +3,28 @@ import { t } from "i18next";
 import { getTranslatedLabel } from "./i18n";
 import { capitalizeFirstLetter, formatList } from "./stringUtil";
 
+function lifecycleText(
+  key: string,
+  options: Record<string, unknown>,
+  fallback: string,
+) {
+  const translated = t(`trackingDetails.lifecycleItemDesc.${key}`, {
+    ns: "views/explore",
+    ...options,
+  });
+  // parseMissingKeyHandler returns title-cased key fragments like "Intrusion"
+  // when the explore namespace has not finished loading yet.
+  if (
+    !translated ||
+    translated === `trackingDetails.lifecycleItemDesc.${key}` ||
+    translated === key ||
+    translated.toLowerCase() === key.replaceAll("_", " ")
+  ) {
+    return fallback;
+  }
+  return translated;
+}
+
 export function getLifecycleItemDescription(
   lifecycleItem: TrackingDetailsSequence,
 ) {
@@ -14,95 +36,76 @@ export function getLifecycleItemDescription(
     ? capitalizeFirstLetter(rawLabel)
     : getTranslatedLabel(rawLabel);
 
+  const zones = formatList(
+    lifecycleItem.data.zones_friendly_names ?? lifecycleItem.data.zones,
+  );
+
   switch (lifecycleItem.class_type) {
     case "visible":
-      return t("trackingDetails.lifecycleItemDesc.visible", {
-        ns: "views/explore",
-        label,
-      });
+      return lifecycleText("visible", { label }, `${label} detected`);
     case "entered_zone":
-      return t("trackingDetails.lifecycleItemDesc.entered_zone", {
-        ns: "views/explore",
-        label,
-        zones: formatList(
-          lifecycleItem.data.zones_friendly_names ?? lifecycleItem.data.zones,
-        ),
-      });
+      return lifecycleText(
+        "entered_zone",
+        { label, zones },
+        `${label} entered zone`,
+      );
     case "loitering":
-      return t("trackingDetails.lifecycleItemDesc.loitering", {
-        ns: "views/explore",
-        label,
-        zones: formatList(
-          lifecycleItem.data.zones_friendly_names ?? lifecycleItem.data.zones,
-        ),
-      });
+      return lifecycleText("loitering", { label, zones }, "Loitering occurred");
+    case "fire":
+    case "smoke":
+    case "fire_smoke":
+      return `${label} hazard confirmed in ${zones}`;
     case "intrusion":
-      return t("trackingDetails.lifecycleItemDesc.intrusion", {
-        ns: "views/explore",
-        label,
-        zones: formatList(
-          lifecycleItem.data.zones_friendly_names ?? lifecycleItem.data.zones,
-        ),
-      });
+      return lifecycleText(
+        "intrusion",
+        { label, zones },
+        `${label} intrusion`,
+      );
     case "left_zone":
-      return t("trackingDetails.lifecycleItemDesc.left_zone", {
-        ns: "views/explore",
-        label,
-        zones: formatList(
-          lifecycleItem.data.zones_friendly_names ?? lifecycleItem.data.zones,
-        ),
-      });
+      return lifecycleText("left_zone", { label, zones }, `${label} left`);
     case "active":
-      return t("trackingDetails.lifecycleItemDesc.active", {
-        ns: "views/explore",
-        label,
-      });
+      return lifecycleText("active", { label }, `${label} became active`);
     case "stationary":
-      return t("trackingDetails.lifecycleItemDesc.stationary", {
-        ns: "views/explore",
-        label,
-      });
+      return lifecycleText(
+        "stationary",
+        { label },
+        `${label} became stationary`,
+      );
     case "attribute": {
       let title = "";
       if (
         lifecycleItem.data.attribute == "face" ||
         lifecycleItem.data.attribute == "license_plate"
       ) {
-        title = t(
-          "trackingDetails.lifecycleItemDesc.attribute.faceOrLicense_plate",
+        title = lifecycleText(
+          "attribute.faceOrLicense_plate",
           {
-            ns: "views/explore",
             label,
             attribute: getTranslatedLabel(
               lifecycleItem.data.attribute.replaceAll("_", " "),
             ),
           },
+          `${getTranslatedLabel(lifecycleItem.data.attribute.replaceAll("_", " "))} detected for ${label}`,
         );
       } else {
-        title = t("trackingDetails.lifecycleItemDesc.attribute.other", {
-          ns: "views/explore",
-          label: lifecycleItem.data.label,
-          attribute: getTranslatedLabel(
-            lifecycleItem.data.attribute.replaceAll("_", " "),
-          ),
-        });
+        title = lifecycleText(
+          "attribute.other",
+          {
+            label: lifecycleItem.data.label,
+            attribute: getTranslatedLabel(
+              lifecycleItem.data.attribute.replaceAll("_", " "),
+            ),
+          },
+          `${lifecycleItem.data.label} recognized as ${getTranslatedLabel(lifecycleItem.data.attribute.replaceAll("_", " "))}`,
+        );
       }
       return title;
     }
     case "gone":
-      return t("trackingDetails.lifecycleItemDesc.gone", {
-        ns: "views/explore",
-        label,
-      });
+      return lifecycleText("gone", { label }, `${label} left`);
     case "heard":
-      return t("trackingDetails.lifecycleItemDesc.heard", {
-        ns: "views/explore",
-        label,
-      });
+      return lifecycleText("heard", { label }, `${label} heard`);
     case "external":
-      return t("trackingDetails.lifecycleItemDesc.external", {
-        ns: "views/explore",
-        label,
-      });
+      return lifecycleText("external", { label }, `${label} detected`);
   }
 }

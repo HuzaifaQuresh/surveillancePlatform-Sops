@@ -239,7 +239,6 @@ class TrackedObject:
             contour = zone.contour
             if contour is None or len(contour) < 3:
                 continue
-            zone_score = self.zone_presence.get(name, 0) + 1
 
             # check if the object is in the zone
             # OpenCV requires native Python floats for reliable point tests
@@ -247,13 +246,21 @@ class TrackedObject:
             cp = (float(centroid_point[0]), float(centroid_point[1]))
             bottom_in = cv2.pointPolygonTest(contour, bc, False) >= 0
             centroid_in = cv2.pointPolygonTest(contour, cp, False) >= 0
-            # Intrusion stays bottom-center (footfall). Loitering accepts either
-            # bottom-center or centroid so desk/seated tracks still dwell.
-            object_in_zone = bottom_in or (loitering_enabled and centroid_in)
-            if object_in_zone:
-                # if the object passed the filters once, dont apply again
-                if name in self.current_zones or not zone_filtered(self, zone.filters):
-                    # Calculate speed first if this is a speed zone
+
+            # Keep logic SEPARATE — never swap intrusion rules with loitering.
+            # Intrusion = body in zone → instant latch (uses intrusion.inertia only).
+            #   Use bottom OR centroid so upper-frame zones still latch when feet
+            #   sit just outside the polygon (common on cam3 intrusion zone).
+            # Loitering = body in zone → count dwell seconds (uses loitering_time only).
+            intrusion_in = bool(intrusion_enabled and (bottom_in or centroid_in))
+            loitering_in = bool(loitering_enabled and (bottom_in or centroid_in))
+
+            # ---------- INTRUSION ONLY ----------
+            if intrusion_enabled:
+                if intrusion_in and (
+                    name in self.current_zones or not zone_filtered(self, zone.filters)
+                ):
+                    # speed zones (optional)
                     if (
                         zone.distances
                         and obj_data["frame_time"] == current_frame_time
@@ -268,156 +275,123 @@ class TrackedObject:
                                 self.camera_config.detect.fps,
                             )
                         )
-
-                        # users can configure speed zones incorrectly, so sanitize speed_magnitude
-                        # and velocity_angle in case the values come back as inf or NaN
                         speed_magnitude = sanitize_float(speed_magnitude)
                         self.velocity_angle = sanitize_float(self.velocity_angle)
-
                         if self.ui_config.unit_system == "metric":
-                            self.current_estimated_speed = (
-                                speed_magnitude * 3.6
-                            )  # m/s to km/h
+                            self.current_estimated_speed = speed_magnitude * 3.6
                         else:
-                            self.current_estimated_speed = (
-                                speed_magnitude * 0.681818
-                            )  # ft/s to mph
-
+                            self.current_estimated_speed = speed_magnitude * 0.681818
                         self.speed_history.append(self.current_estimated_speed)
                         if len(self.speed_history) > 10:
                             self.speed_history = self.speed_history[-10:]
-
                         self.average_estimated_speed = sum(self.speed_history) / len(
                             self.speed_history
                         )
-
-                        # we've exceeded the speed threshold on the zone
-                        # or we don't have a speed threshold set
                         if (
                             zone.intrusion.speed_threshold is None
-                            or self.average_estimated_speed > zone.intrusion.speed_threshold
+                            or self.average_estimated_speed
+                            > zone.intrusion.speed_threshold
                         ):
                             in_speed_zone = True
 
-                        logger.debug(
-                            f"Camera: {self.camera_config.name}, tracked object ID: {self.obj_data['id']}, "
-                            f"zone: {name}, pixel velocity: {str(tuple(np.round(self.obj_data['estimate_velocity']).flatten().astype(int)))}, "
-                            f"speed magnitude: {speed_magnitude}, velocity angle: {self.velocity_angle}, "
-                            f"estimated speed: {self.current_estimated_speed:.1f}, "
-                            f"average speed: {self.average_estimated_speed:.1f}, "
-                            f"length: {len(self.speed_history)}"
-                        )
-
-                    # Check zone entry conditions - for speed zones, require both inertia and speed
-                    if zone_score >= zone.intrusion.inertia:
-                        if zone.distances and not in_speed_zone:
-                            continue  # Skip zone entry for speed zones until speed threshold met
-
-                        # 1. Intrusion Detection: Mark object in the zone immediately
-                        if intrusion_enabled:
+                    intrusion_score = self.zone_presence.get(name, 0) + 1
+                    if zone.distances and not in_speed_zone:
+                        self.zone_presence[name] = intrusion_score
+                    elif intrusion_score >= zone.intrusion.inertia:
+                        if name not in current_zones:
                             current_zones.append(name)
-                            if name not in self.entered_zones:
-                                self.entered_zones.append(name)
-                            self.zone_intrusion_latched.add(name)
-                            self.zone_intrusion_absent[name] = 0
-
-                        # 2. Loitering: accumulate ONLY while physically inside.
-                        # Grace pauses the clock (brief leave does not reset), but
-                        # time spent outside never counts toward loitering_time.
-                        if loitering_enabled:
-                            self.zone_loitering_absent[name] = 0
-                            now_ts = float(
-                                obj_data.get("frame_time") or current_frame_time
-                            )
-                            if name not in self.zone_loitering_start:
-                                self.zone_loitering_start[name] = now_ts
-                            if name not in self.zone_loitering_accum:
-                                self.zone_loitering_accum[name] = 0.0
-
-                            last_ts = self.zone_loitering_last_ts.get(name)
-                            if last_ts is not None:
-                                # Count real time while inside. Cap only absurd jumps
-                                # (process stall); normal stationary refresh gaps count.
-                                dt = max(0.0, now_ts - float(last_ts))
-                                dt = min(dt, 30.0)
-                                self.zone_loitering_accum[name] = float(
-                                    self.zone_loitering_accum[name]
-                                ) + dt
-                            self.zone_loitering_last_ts[name] = now_ts
-
-                            dwell_elapsed = float(self.zone_loitering_accum[name])
-                            # Keep frame-counter field for debug/compat
-                            self.zone_loitering[name] = int(
-                                dwell_elapsed * max(1, self.camera_config.detect.fps)
-                            )
-                            required_seconds = float(zone.loitering.loitering_time)
-
-                            if name in self.zone_loitering_confirmed:
-                                # Already met dwell this visit — stay loitering member
-                                if name not in current_zones:
-                                    current_zones.append(name)
-                                    if name not in self.entered_zones:
-                                        self.entered_zones.append(name)
-                            elif dwell_elapsed < required_seconds:
-                                # Still accumulating real in-zone time
-                                in_loitering_zone = True
-                            else:
-                                # Defined dwell time met — loitering confirmed
-                                self.zone_loitering_confirmed.add(name)
-                                if name not in current_zones:
-                                    current_zones.append(name)
-                                    if name not in self.entered_zones:
-                                        self.entered_zones.append(name)
+                        if name not in self.entered_zones:
+                            self.entered_zones.append(name)
+                        self.zone_intrusion_latched.add(name)
+                        self.zone_intrusion_absent[name] = 0
+                        self.zone_presence[name] = intrusion_score
                     else:
-                        self.zone_presence[name] = zone_score
-                        # Inside loitering polygon but still building inertia —
-                        # mark pending so review never emits a generic Object Alert.
-                        if loitering_enabled:
-                            in_loitering_zone = True
-            else:
-                # Object is outside the zone polygon.
-                # Grace sticks to THIS person ID only: brief leave does not reset
-                # dwell / confirmed state until grace_seconds expires. We do NOT
-                # keep them in current_zones while outside (avoids ID swap with
-                # person B), but zone_loitering_start/confirmed stay on this ID.
-                if loitering_enabled and (
+                        self.zone_presence[name] = intrusion_score
+                elif name in self.zone_intrusion_latched:
+                    # brief leave hold (anti-flicker), then clear
+                    absent_i = self.zone_intrusion_absent.get(name, 0) + 1
+                    self.zone_intrusion_absent[name] = absent_i
+                    if absent_i <= 2:
+                        if name not in current_zones:
+                            current_zones.append(name)
+                    else:
+                        self.zone_intrusion_latched.discard(name)
+                        self.zone_intrusion_absent.pop(name, None)
+                    if 0 < self.zone_presence.get(name, 0) < zone.intrusion.inertia:
+                        self.zone_presence[name] = self.zone_presence[name] - 1
+                else:
+                    if 0 < self.zone_presence.get(name, 0) < zone.intrusion.inertia:
+                        self.zone_presence[name] = self.zone_presence[name] - 1
+
+            # ---------- LOITERING ONLY ----------
+            if loitering_enabled:
+                if loitering_in and (
+                    name in self.current_zones
+                    or name in self.zone_loitering_start
+                    or not zone_filtered(self, zone.filters)
+                ):
+                    self.zone_loitering_absent[name] = 0
+                    now_ts = float(obj_data.get("frame_time") or current_frame_time)
+                    if name not in self.zone_loitering_start:
+                        self.zone_loitering_start[name] = now_ts
+                    if name not in self.zone_loitering_accum:
+                        self.zone_loitering_accum[name] = 0.0
+
+                    last_ts = self.zone_loitering_last_ts.get(name)
+                    if last_ts is not None:
+                        dt = max(0.0, now_ts - float(last_ts))
+                        dt = min(dt, 30.0)
+                        self.zone_loitering_accum[name] = (
+                            float(self.zone_loitering_accum[name]) + dt
+                        )
+                    self.zone_loitering_last_ts[name] = now_ts
+
+                    dwell_elapsed = float(self.zone_loitering_accum[name])
+                    self.zone_loitering[name] = int(
+                        dwell_elapsed * max(1, self.camera_config.detect.fps)
+                    )
+                    required_seconds = float(zone.loitering.loitering_time)
+
+                    if name in self.zone_loitering_confirmed:
+                        if name not in current_zones:
+                            current_zones.append(name)
+                        if name not in self.entered_zones:
+                            self.entered_zones.append(name)
+                    elif dwell_elapsed < required_seconds:
+                        # still waiting — NOT an alert yet
+                        in_loitering_zone = True
+                    else:
+                        # dwell met → loitering confirmed
+                        self.zone_loitering_confirmed.add(name)
+                        if name not in current_zones:
+                            current_zones.append(name)
+                        if name not in self.entered_zones:
+                            self.entered_zones.append(name)
+                elif (
                     name in self.zone_loitering
                     or name in self.zone_loitering_start
                     or name in self.zone_loitering_accum
                 ):
-                    # Pause dwell clock while outside (do not count gap time)
+                    # outside: pause dwell clock; reset after grace
                     self.zone_loitering_last_ts.pop(name, None)
                     absent = self.zone_loitering_absent.get(name, 0) + 1
                     self.zone_loitering_absent[name] = absent
                     grace_frames = max(
-                        0, int(zone.loitering.grace_seconds * self.camera_config.detect.fps)
+                        0,
+                        int(
+                            zone.loitering.grace_seconds
+                            * self.camera_config.detect.fps
+                        ),
                     )
                     if absent > grace_frames:
-                        # Full leave — reset this visit's dwell for this person ID
                         self.zone_loitering[name] = 0
                         self.zone_loitering_absent[name] = 0
                         self.zone_loitering_start.pop(name, None)
                         self.zone_loitering_accum.pop(name, None)
                         self.zone_loitering_last_ts.pop(name, None)
                         self.zone_loitering_confirmed.discard(name)
-
-                # Intrusion: short leave confirm (2 frames) on THIS person ID only.
-                # Prevents enter/left spam and keeps person B from inheriting state.
-                if intrusion_enabled and name in self.zone_intrusion_latched:
-                    absent_i = self.zone_intrusion_absent.get(name, 0) + 1
-                    self.zone_intrusion_absent[name] = absent_i
-                    if absent_i <= 2:
-                        # Hold membership briefly for flicker; timeline left fires once
-                        # when latch clears below.
-                        if name not in current_zones:
-                            current_zones.append(name)
                     else:
-                        self.zone_intrusion_latched.discard(name)
-                        self.zone_intrusion_absent.pop(name, None)
-
-                # once an object has a zone inertia of 3+ it is not checked anymore
-                if 0 < zone_score < zone.intrusion.inertia:
-                    self.zone_presence[name] = zone_score - 1
+                        in_loitering_zone = True
 
             # Reset speed if not in speed zone
             if zone.distances and name not in current_zones:

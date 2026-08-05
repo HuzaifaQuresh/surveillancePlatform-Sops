@@ -24,6 +24,7 @@ type VideoPreviewProps = {
   isPlayingBack: (ended: boolean) => void;
   onTimeUpdate?: (time: number | undefined) => void;
   windowVisible: boolean;
+  onError?: () => void;
 };
 export function VideoPreview({
   relevantPreview,
@@ -36,6 +37,7 @@ export function VideoPreview({
   isPlayingBack,
   onTimeUpdate,
   windowVisible,
+  onError,
 }: VideoPreviewProps) {
   const playerRef = useRef<HTMLVideoElement | null>(null);
   const sliderRef = useRef<HTMLDivElement | null>(null);
@@ -55,12 +57,18 @@ export function VideoPreview({
     // we know that these deps are correct
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const playerDuration = useMemo(
-    () => (endTime ?? relevantPreview.end) - startTime + PREVIEW_PADDING,
+  // Never scrub past the end of the preview file — long/open review segments
+  // previously produced multi-hour durations that froze hover playback.
+  const playerDuration = useMemo(() => {
+    const desiredEnd = endTime ?? relevantPreview.end;
+    const cappedEnd = Math.min(desiredEnd, relevantPreview.end);
+    return Math.max(
+      1,
+      cappedEnd - startTime + PREVIEW_PADDING,
+    );
     // we know that these deps are correct
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
+  }, []);
   const [lastPercent, setLastPercent] = useState(0.0);
 
   // initialize player correctly
@@ -237,6 +245,7 @@ export function VideoPreview({
         preload="auto"
         muted
         onTimeUpdate={onProgress}
+        onError={() => onError?.()}
       >
         <source
           src={`${baseUrl}${relevantPreview.src.substring(1)}`}

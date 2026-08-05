@@ -48,10 +48,10 @@
     "trackedPoint": "Tracked Point",
     "lifecycleItemDesc": {
       "visible": "{{label}} detected",
-      "entered_zone": "{{label}} entered {{zones}}",
-      "loitering": "{{label}} loitering in {{zones}}",
-      "intrusion": "{{label}} intrusion in {{zones}}",
-      "left_zone": "{{label}} left {{zones}}",
+      "entered_zone": "{{label}} entered zone",
+      "loitering": "Loitering occurred",
+      "intrusion": "{{label}} intrusion",
+      "left_zone": "{{label}} left",
       "active": "{{label}} became active",
       "stationary": "{{label}} became stationary",
       "attribute": {

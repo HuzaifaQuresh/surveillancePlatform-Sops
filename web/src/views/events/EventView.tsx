@@ -17,7 +17,6 @@ import {
   REVIEW_PADDING,
   ReviewFilter,
   ReviewSegment,
-  AlertSubTab,
   ReviewSeverity,
   ReviewSummary,
   SegmentedReviewData,
@@ -33,6 +32,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useNavigate } from "react-router-dom";
 import { isDesktop, isMobile, isMobileOnly } from "react-device-detect";
 import { LuFolderCheck, LuFolderX } from "react-icons/lu";
 import { MdCircle } from "react-icons/md";
@@ -68,8 +68,6 @@ type EventViewProps = {
   timeRange: TimeRange;
   filter?: ReviewFilter;
   severity: ReviewSeverity;
-  alertSubTab: AlertSubTab;
-  setAlertSubTab: (tab: AlertSubTab, replace?: boolean) => void;
   startTime?: number;
   showReviewed: boolean;
   setShowReviewed: (show: boolean) => void;
@@ -80,6 +78,25 @@ type EventViewProps = {
   pullLatestData: () => void;
   updateFilter: (filter: ReviewFilter) => void;
 };
+
+const ALERT_FAMILY: ReviewSeverity[] = ["alert", "intrusion", "loitering"];
+
+function routeForSeverity(severity: ReviewSeverity): string {
+  switch (severity) {
+    case "intrusion":
+      return "/intrusion";
+    case "loitering":
+      return "/loitering";
+    case "detection":
+      return "/review?severity=detection";
+    case "significant_motion":
+      return "/review?severity=significant_motion";
+    case "alert":
+    default:
+      return "/review?severity=alert";
+  }
+}
+
 export default function EventView({
   reviewItems,
   currentReviewItems,
@@ -89,8 +106,6 @@ export default function EventView({
   timeRange,
   filter,
   severity,
-  alertSubTab,
-  setAlertSubTab,
   startTime,
   showReviewed,
   setShowReviewed,
@@ -102,6 +117,7 @@ export default function EventView({
   updateFilter,
 }: EventViewProps) {
   const { t } = useTranslation(["views/events"]);
+  const navigate = useNavigate();
   const { data: config } = useSWR<FrigateConfig>("config");
   const contentRef = useRef<HTMLDivElement | null>(null);
 
@@ -194,7 +210,14 @@ export default function EventView({
           camera: review.camera,
           startTime: effectiveStartTime - REVIEW_PADDING,
           severity: review.severity,
-          timelineType: detail ? "detail" : undefined,
+          // Intrusion / loitering always open the detail story so results
+          // stay lane-specific instead of a mixed generic timeline.
+          timelineType:
+            detail ||
+            review.severity === "intrusion" ||
+            review.severity === "loitering"
+              ? "detail"
+              : undefined,
         });
 
         review.has_been_reviewed = true;
@@ -275,95 +298,34 @@ export default function EventView({
   );
 
   const [motionOnly, setMotionOnly] = useState(false);
+
+  // Route-native severity: changing alert-family lanes navigates to dedicated URLs.
+  const selectSeverity = useCallback(
+    (value: ReviewSeverity) => {
+      const target = routeForSeverity(value);
+      if (ALERT_FAMILY.includes(value) || value !== severity) {
+        navigate(target);
+      }
+      setSeverity(value);
+    },
+    [navigate, setSeverity, severity],
+  );
+
   const [severityToggle, setSeverityToggle] = useOptimisticState(
     severity,
-    setSeverity,
+    selectSeverity,
     100,
   );
 
-  const [alertSubTabToggle, setAlertSubTabToggle] = useOptimisticState(
-    alertSubTab,
-    setAlertSubTab,
-    100,
+  const itemsToReview = useMemo(
+    () => reviewCounts[severityToggle],
+    [severityToggle, reviewCounts],
   );
 
-  const alertSubCounts = useMemo(() => {
-    if (!reviewSummary) {
-      return {
-        all: -1,
-        alert: -1,
-        intrusion: -1,
-        loitering: -1,
-      };
-    }
-
-    let summary;
-    if (filter?.before == undefined) {
-      summary = reviewSummary[LAST_24_HOURS_KEY];
-    } else {
-      const day = new Date(filter.before * 1000);
-      const key = `${day.getFullYear()}-${("0" + (day.getMonth() + 1)).slice(-2)}-${("0" + day.getDate()).slice(-2)}`;
-      summary = reviewSummary[key];
-    }
-
-    if (!summary) {
-      return { all: 0, alert: 0, intrusion: 0, loitering: 0 };
-    }
-
-    const counts = {
-      alert: showReviewed
-        ? (summary.total_alert ?? 0)
-        : (summary.total_alert ?? 0) - (summary.reviewed_alert ?? 0),
-      intrusion: showReviewed
-        ? (summary.total_intrusion ?? 0)
-        : (summary.total_intrusion ?? 0) - (summary.reviewed_intrusion ?? 0),
-      loitering: showReviewed
-        ? (summary.total_loitering ?? 0)
-        : (summary.total_loitering ?? 0) - (summary.reviewed_loitering ?? 0),
-    };
-
-    const all =
-      counts.alert === -1 ||
-      counts.intrusion === -1 ||
-      counts.loitering === -1
-        ? -1
-        : counts.alert + counts.intrusion + counts.loitering;
-
-    return { ...counts, all };
-  }, [filter, showReviewed, reviewSummary]);
-
-  const itemsToReview = useMemo(() => {
-    if (severityToggle !== "alert") {
-      return reviewCounts[severityToggle];
-    }
-
-    // legacy "all" sub-tab is an alias of "alert"
-    const subTab = alertSubTabToggle === "all" ? "alert" : (alertSubTabToggle ?? "alert");
-    return alertSubCounts[subTab];
-  }, [severityToggle, alertSubTabToggle, reviewCounts, alertSubCounts]);
-
-  const displaySeverity = useMemo((): ReviewSeverity => {
-    if (severityToggle !== "alert") {
-      return severityToggle;
-    }
-
-    if (alertSubTabToggle === "all") {
-      return "alert";
-    }
-
-    return alertSubTabToggle;
-  }, [severityToggle, alertSubTabToggle]);
-
-  const emptyStateKey = useMemo(() => {
-    if (severityToggle === "alert") {
-      if (alertSubTabToggle === "all") {
-        return "alert";
-      }
-      return alertSubTabToggle;
-    }
-
-    return severityToggle.replace(/_/g, " ");
-  }, [severityToggle, alertSubTabToggle]);
+  const emptyStateKey = useMemo(
+    () => severityToggle.replace(/_/g, " "),
+    [severityToggle],
+  );
 
   // review filter info
 
@@ -409,7 +371,7 @@ export default function EventView({
           <ToggleGroupItem
             className={cn(severityToggle != "alert" && "text-muted-foreground")}
             value="alert"
-            aria-label={t("alerts")}
+            aria-label={t("alertSubTabs.alert")}
           >
             <div
               className={cn(
@@ -426,9 +388,71 @@ export default function EventView({
             <div className="hidden items-center sm:flex">
               <MdCircle className="size-2 text-severity_alert md:mr-[10px]" />
               <div className="hidden md:flex md:flex-row md:items-center">
-                {t("alerts")}
+                {t("alertSubTabs.alert")}
                 {reviewCounts.alert > -1 ? (
                   ` ∙ ${reviewCounts.alert}`
+                ) : (
+                  <ActivityIndicator className="ml-2 size-4" />
+                )}
+              </div>
+            </div>
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            className={cn(
+              severityToggle != "intrusion" && "text-muted-foreground",
+            )}
+            value="intrusion"
+            aria-label={t("alertSubTabs.intrusion")}
+          >
+            <div
+              className={cn(
+                "flex size-6 items-center justify-center rounded text-severity_intrusion sm:hidden",
+                severityToggle == "intrusion" ? "font-semibold" : "font-medium",
+              )}
+            >
+              {reviewCounts.intrusion > -1 ? (
+                reviewCounts.intrusion
+              ) : (
+                <ActivityIndicator className="size-4" />
+              )}
+            </div>
+            <div className="hidden items-center sm:flex">
+              <MdCircle className="size-2 text-severity_intrusion md:mr-[10px]" />
+              <div className="hidden md:flex md:flex-row md:items-center">
+                {t("alertSubTabs.intrusion")}
+                {reviewCounts.intrusion > -1 ? (
+                  ` ∙ ${reviewCounts.intrusion}`
+                ) : (
+                  <ActivityIndicator className="ml-2 size-4" />
+                )}
+              </div>
+            </div>
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            className={cn(
+              severityToggle != "loitering" && "text-muted-foreground",
+            )}
+            value="loitering"
+            aria-label={t("alertSubTabs.loitering")}
+          >
+            <div
+              className={cn(
+                "flex size-6 items-center justify-center rounded text-severity_loitering sm:hidden",
+                severityToggle == "loitering" ? "font-semibold" : "font-medium",
+              )}
+            >
+              {reviewCounts.loitering > -1 ? (
+                reviewCounts.loitering
+              ) : (
+                <ActivityIndicator className="size-4" />
+              )}
+            </div>
+            <div className="hidden items-center sm:flex">
+              <MdCircle className="size-2 text-severity_loitering md:mr-[10px]" />
+              <div className="hidden md:flex md:flex-row md:items-center">
+                {t("alertSubTabs.loitering")}
+                {reviewCounts.loitering > -1 ? (
+                  ` ∙ ${reviewCounts.loitering}`
                 ) : (
                   <ActivityIndicator className="ml-2 size-4" />
                 )}
@@ -509,77 +533,9 @@ export default function EventView({
           />
         )}
         </div>
-
-        {severityToggle === "alert" && selectedReviews.length <= 0 && (
-          <ToggleGroup
-            className="*:rounded-md *:px-3 *:py-2 md:ml-0"
-            type="single"
-            size="sm"
-            value={alertSubTabToggle}
-            onValueChange={(value: AlertSubTab) =>
-              value ? setAlertSubTabToggle(value) : null
-            }
-          >
-            <ToggleGroupItem
-              className={cn(
-                alertSubTabToggle != "alert" && "text-muted-foreground",
-              )}
-              value="alert"
-              aria-label={t("alertSubTabs.alert")}
-            >
-              <div className="flex items-center gap-2">
-                <MdCircle className="size-2 text-severity_alert md:mr-1" />
-                <span>{t("alertSubTabs.alert")}</span>
-                {alertSubCounts.alert > -1 ? (
-                  <span className="text-xs opacity-80">∙ {alertSubCounts.alert}</span>
-                ) : (
-                  <ActivityIndicator className="size-3" />
-                )}
-              </div>
-            </ToggleGroupItem>
-            <ToggleGroupItem
-              className={cn(
-                alertSubTabToggle != "intrusion" && "text-muted-foreground",
-              )}
-              value="intrusion"
-              aria-label={t("alertSubTabs.intrusion")}
-            >
-              <div className="flex items-center gap-2">
-                <MdCircle className="size-2 text-severity_intrusion md:mr-1" />
-                <span>{t("alertSubTabs.intrusion")}</span>
-                {alertSubCounts.intrusion > -1 ? (
-                  <span className="text-xs opacity-80">
-                    ∙ {alertSubCounts.intrusion}
-                  </span>
-                ) : (
-                  <ActivityIndicator className="size-3" />
-                )}
-              </div>
-            </ToggleGroupItem>
-            <ToggleGroupItem
-              className={cn(
-                alertSubTabToggle != "loitering" && "text-muted-foreground",
-              )}
-              value="loitering"
-              aria-label={t("alertSubTabs.loitering")}
-            >
-              <div className="flex items-center gap-2">
-                <MdCircle className="size-2 text-severity_loitering md:mr-1" />
-                <span>{t("alertSubTabs.loitering")}</span>
-                {alertSubCounts.loitering > -1 ? (
-                  <span className="text-xs opacity-80">
-                    ∙ {alertSubCounts.loitering}
-                  </span>
-                ) : (
-                  <ActivityIndicator className="size-3" />
-                )}
-              </div>
-            </ToggleGroupItem>
-          </ToggleGroup>
-        )}
       </div>
 
-      {alertSubTabToggle === "loitering" && <LoiteringAnalyticsStrip />}
+      {severityToggle === "loitering" && <LoiteringAnalyticsStrip />}
 
       <div className="flex h-full overflow-hidden">
         {severity != "significant_motion" && (
@@ -590,16 +546,12 @@ export default function EventView({
             relevantPreviews={relevantPreviews}
             selectedReviews={selectedReviews}
             itemsToReview={itemsToReview}
-            severity={displaySeverity}
-            alertSubTab={alertSubTabToggle}
+            severity={severityToggle}
             emptyStateKey={emptyStateKey}
             filter={filter}
             timeRange={timeRange}
             startTime={startTime}
-            loading={
-              severity != severityToggle ||
-              (severityToggle === "alert" && alertSubTab != alertSubTabToggle)
-            }
+            loading={severity != severityToggle}
             markItemAsReviewed={markItemAsReviewed}
             markAllItemsAsReviewed={markAllItemsAsReviewed}
             onSelectReview={onSelectReview}
@@ -634,7 +586,6 @@ type DetectionReviewProps = {
   relevantPreviews?: Preview[];
   selectedReviews: ReviewSegment[];
   severity: ReviewSeverity;
-  alertSubTab?: AlertSubTab;
   emptyStateKey?: string;
   filter?: ReviewFilter;
   timeRange: { before: number; after: number };

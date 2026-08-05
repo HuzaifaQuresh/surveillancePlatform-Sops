@@ -414,6 +414,27 @@ class LoiteringEngine:
             alert_level = "info"
             risk = min(risk, 0.55)
 
+        # Hard gate: dwell alone is not enough — risk must meet configured floor.
+        # Default 0.65 matches the elevated band described in the risk model.
+        # Soft-allowlisted staff may still alert at info below the floor.
+        min_risk = float(getattr(cfg, "min_risk_score", 0.65) or 0.0)
+        if (
+            risk + 1e-6 < min_risk
+            and not forced_critical
+            and "identity_allowed_soft" not in reasons
+        ):
+            return LoiteringVerdict(
+                accepted=False,
+                zone=zone_name,
+                dwell_seconds=dwell_seconds,
+                risk_score=risk,
+                alert_level=alert_level,
+                reason_codes=reasons + ["risk_below_threshold"],
+                after_hours=after_hours,
+                identity=identity,
+                adaptive_busy=busy,
+            )
+
         # Phase 6 — when zone is busy, drop info-level noise
         if (
             busy

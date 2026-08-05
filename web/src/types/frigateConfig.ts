@@ -308,6 +308,23 @@ export interface CameraConfig {
         adaptive_suppress_info_when_busy?: boolean;
         adaptive_cooldown_scale?: number;
       };
+      fire_smoke: {
+        enabled: boolean;
+        confirm_time: number;
+        objects: string[];
+        grace_seconds?: number;
+        cooldown_seconds?: number;
+        min_score?: number;
+        zone_weight?: number;
+        after_hours_boost?: boolean;
+        business_hours_start?: number;
+        business_hours_end?: number;
+        adaptive_enabled?: boolean;
+        adaptive_busy_threshold?: number;
+        adaptive_lookback_seconds?: number;
+        adaptive_suppress_info_when_busy?: boolean;
+        adaptive_cooldown_scale?: number;
+      };
       color: number[];
       friendly_name?: string;
     };

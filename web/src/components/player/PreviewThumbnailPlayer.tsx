@@ -93,51 +93,47 @@ export default function PreviewThumbnailPlayer({
 
   // playback
 
+  // Cap absurdly long / stuck-open review segments so preview matching and
+  // hover scrub use a short, playable window around the alert start.
+  // Ultra-short intrusion cards (< a few seconds) still need a playable
+  // window so hover video / event-clip fallback can work.
+  const playbackEndTime = useMemo(() => {
+    const MAX_HOVER_WINDOW = 120; // seconds
+    const MIN_HOVER_WINDOW =
+      review.severity === "intrusion" || review.severity === "loitering"
+        ? 20
+        : 0;
+    const rawEnd = review.end_time ?? timeRange.before;
+    const minEnd = review.start_time + MIN_HOVER_WINDOW;
+    return Math.min(Math.max(rawEnd, minEnd), review.start_time + MAX_HOVER_WINDOW);
+  }, [review.end_time, review.start_time, review.severity, timeRange.before]);
+
   const relevantPreview = useMemo(() => {
     if (!allPreviews) {
       return undefined;
     }
 
-    let multiHour = false;
-    const firstIndex = Object.values(allPreviews).findIndex((preview) => {
-      if (preview.camera != review.camera || preview.end < review.start_time) {
-        return false;
-      }
-
-      if ((review.end_time ?? timeRange.before) > preview.end) {
-        multiHour = true;
-      }
-
-      return true;
-    });
-
-    if (firstIndex == -1) {
-      return undefined;
+    // Prefer the hour preview that covers the review start — never require
+    // the full (possibly multi-hour) segment to fit inside one preview file.
+    const covering = allPreviews.find(
+      (preview) =>
+        preview.camera == review.camera &&
+        preview.start <= review.start_time &&
+        preview.end >= review.start_time,
+    );
+    if (covering) {
+      return covering;
     }
 
-    if (!multiHour) {
-      return allPreviews[firstIndex];
-    }
-
-    const firstPrev = allPreviews[firstIndex];
-    const firstDuration = firstPrev.end - review.start_time;
-    const secondDuration =
-      (review.end_time ?? timeRange.before) - firstPrev.end;
-
-    if (firstDuration > secondDuration) {
-      // the first preview is longer than the second, return the first
-      return firstPrev;
-    } else {
-      // the second preview is longer, return the second if it exists
-      if (firstIndex < allPreviews.length - 1) {
-        return allPreviews.find(
-          (preview, idx) => idx > firstIndex && preview.camera == review.camera,
-        );
-      }
-
-      return undefined;
-    }
-  }, [allPreviews, review, timeRange]);
+    // Next: first preview that starts after the review began and overlaps
+    // the capped playback window.
+    return allPreviews.find(
+      (preview) =>
+        preview.camera == review.camera &&
+        preview.end >= review.start_time &&
+        preview.start <= playbackEndTime,
+    );
+  }, [allPreviews, review.camera, review.start_time, playbackEndTime]);
 
   // Hover Playback
 
@@ -193,9 +189,15 @@ export default function PreviewThumbnailPlayer({
       onMouseOver={isMobile ? undefined : () => setIsHovered(true)}
       onMouseLeave={isMobile ? undefined : () => setIsHovered(false)}
       onClick={handleOnClick}
-      onAuxClick={(e) => {
+          onAuxClick={(e) => {
         if (e.button === 1) {
-          window.open(`${baseUrl}review?id=${review.id}`, "_blank")?.focus();
+          const lane =
+            review.severity === "intrusion"
+              ? "intrusion"
+              : review.severity === "loitering"
+                ? "loitering"
+                : "review";
+          window.open(`${baseUrl}${lane}?id=${review.id}`, "_blank")?.focus();
         }
       }}
       {...swipeHandlers}
@@ -264,8 +266,13 @@ export default function PreviewThumbnailPlayer({
           </div>
         )}
         {!playingBack && review.severity === "intrusion" && (
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 bg-rose-600/90 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
-            Intrusion
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between bg-rose-600/90 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+            <span>Intrusion</span>
+            <span className="truncate pl-2 normal-case">
+              {review.data.zones?.[0] ||
+                review.data.metadata?.zone ||
+                review.camera}
+            </span>
           </div>
         )}
         {!playingBack && (
@@ -458,25 +465,46 @@ function PreviewContent({
   const apiHost = useApiHost();
   const thumbUrl = `${apiHost}${review.thumb_path.replace("/media/frigate/", "")}?t=${review.data?.thumb_time ?? review.start_time}`;
   const eventId = review.data?.detections?.[0];
+  const [previewFailed, setPreviewFailed] = useState(false);
 
-  if (relevantPreview) {
+  // Cap hover scrub so stuck-open multi-hour segments don't break the player.
+  // Short intrusion segments need a minimum window or VideoPreview is empty.
+  const MIN_HOVER =
+    review.severity === "intrusion" || review.severity === "loitering" ? 20 : 0;
+  const hoverEnd = Math.min(
+    Math.max(
+      review.end_time ?? review.start_time + Math.max(MIN_HOVER, 60),
+      review.start_time + MIN_HOVER,
+    ),
+    review.start_time + 120,
+  );
+  const segmentDuration =
+    (review.end_time ?? review.start_time) - review.start_time;
+  // Intrusion hover must use the event clip — hourly preview scrub often
+  // lands on a black/wrong frame for zone alerts. Loitering keeps prior rule.
+  const preferEventClip =
+    Boolean(eventId) &&
+    (review.severity === "intrusion" ||
+      (review.severity === "loitering" && segmentDuration < 5));
+
+  if (relevantPreview && !previewFailed && !preferEventClip) {
     return (
       <VideoPreview
         relevantPreview={relevantPreview}
         startTime={review.start_time}
-        endTime={review.end_time}
+        endTime={hoverEnd}
         setReviewed={setReviewed}
         setIgnoreClick={setIgnoreClick}
         isPlayingBack={isPlayingBack}
         onTimeUpdate={onTimeUpdate}
         windowVisible={true}
+        onError={() => setPreviewFailed(true)}
       />
     );
   }
 
-  // Hourly preview mp4s are often missing for the current hour (and for some
-  // cameras never land in the DB). Prefer the linked object event clip so
-  // loitering/intrusion cards still scrub real video instead of a blank hover.
+  // Cascade when hourly preview is missing or recordings were rotated:
+  // event clip → event preview.gif → in-progress frames → static thumb.
   if (eventId) {
     return (
       <EventClipPreview
@@ -496,7 +524,7 @@ function PreviewContent({
       <InProgressPreview
         camera={review.camera}
         startTime={review.start_time}
-        endTime={review.end_time}
+        endTime={hoverEnd}
         timeRange={timeRange}
         defaultImageUrl={thumbUrl}
         setReviewed={setReviewed}
@@ -534,7 +562,18 @@ function EventClipPreview({
 }: EventClipPreviewProps) {
   const apiHost = useApiHost();
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [failed, setFailed] = useState(false);
+  // 0 = try mp4 clip, 1 = try preview.gif, 2 = static poster
+  const [mode, setMode] = useState<0 | 1 | 2>(0);
+
+  // Frigate event ids are "{start_ts}-{hash}". Seek clip to the review
+  // moment so intrusion hover/detail doesn't start at person first-seen.
+  const clipSeekSeconds = useMemo(() => {
+    const eventStart = Number(eventId.split("-")[0]);
+    if (!Number.isFinite(eventStart) || !startTime) {
+      return 0;
+    }
+    return Math.max(0, startTime - eventStart);
+  }, [eventId, startTime]);
 
   useEffect(() => {
     setIgnoreClick(false);
@@ -542,13 +581,28 @@ function EventClipPreview({
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video) {
+    if (!video || mode !== 0) {
       return;
     }
 
+    const seekToIntrusion = () => {
+      if (!Number.isFinite(video.duration) || video.duration <= 0) {
+        video.play().catch(() => {});
+        return;
+      }
+      // Only seek when the intrusion moment exists inside this clip.
+      // Otherwise start at 0 (wrong seek → black end-frame).
+      if (clipSeekSeconds > 0.25 && clipSeekSeconds < video.duration - 0.5) {
+        video.currentTime = clipSeekSeconds;
+      } else {
+        video.currentTime = 0;
+      }
+      video.play().catch(() => {});
+    };
+
     const onTime = () => {
       if (onTimeUpdate) {
-        onTimeUpdate(startTime + (video.currentTime || 0));
+        onTimeUpdate(startTime + Math.max(0, (video.currentTime || 0) - clipSeekSeconds));
       }
       if (video.duration && video.currentTime / video.duration > 0.5) {
         setReviewed();
@@ -565,17 +619,41 @@ function EventClipPreview({
       }
     };
 
+    video.addEventListener("loadedmetadata", seekToIntrusion);
     video.addEventListener("timeupdate", onTime);
     video.addEventListener("ended", onEnded);
+    if (video.readyState >= 1) {
+      seekToIntrusion();
+    }
     return () => {
+      video.removeEventListener("loadedmetadata", seekToIntrusion);
       video.removeEventListener("timeupdate", onTime);
       video.removeEventListener("ended", onEnded);
     };
-  }, [isPlayingBack, onTimeUpdate, setReviewed, startTime]);
+  }, [
+    clipSeekSeconds,
+    isPlayingBack,
+    mode,
+    onTimeUpdate,
+    setReviewed,
+    startTime,
+  ]);
 
-  if (failed) {
+  if (mode === 2) {
     return (
       <img className="size-full object-contain bg-black" src={posterUrl} alt="" />
+    );
+  }
+
+  if (mode === 1) {
+    return (
+      <img
+        className="size-full object-contain bg-black"
+        src={`${apiHost}api/events/${eventId}/preview.gif`}
+        alt=""
+        onLoad={() => setReviewed()}
+        onError={() => setMode(2)}
+      />
     );
   }
 
@@ -589,7 +667,7 @@ function EventClipPreview({
       muted
       playsInline
       preload="auto"
-      onError={() => setFailed(true)}
+      onError={() => setMode(1)}
       onLoadedData={() => setReviewed()}
     />
   );

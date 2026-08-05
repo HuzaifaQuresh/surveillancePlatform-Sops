@@ -35,7 +35,7 @@ import {
 } from "react";
 import { isDesktop, isMobile } from "react-device-detect";
 import { IoMdArrowRoundBack } from "react-icons/io";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
 import useSWR from "swr";
 import { TimeRange, TimelineType } from "@/types/timeline";
@@ -46,6 +46,7 @@ import Logo from "@/components/Logo";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FaVideo } from "react-icons/fa";
 import { VideoResolutionType } from "@/types/live";
+import { baseUrl } from "@/api/baseUrl";
 import {
   ASPECT_VERTICAL_LAYOUT,
   ASPECT_WIDE_LAYOUT,
@@ -97,6 +98,7 @@ export function RecordingView({
   const { t } = useTranslation(["views/events"]);
   const { data: config } = useSWR<FrigateConfig>("config");
   const navigate = useNavigate();
+  const location = useLocation();
   const contentRef = useRef<HTMLDivElement | null>(null);
 
   // recordings summary
@@ -519,6 +521,55 @@ export function RecordingView({
         currentTime < rev.end_time + REVIEW_PADDING,
     );
   }, [config, currentTime, mainCameraReviewItems, mainCamera]);
+
+  // Review used for clip/gif fallback when hour recordings are missing.
+  const focusedReview = useMemo(() => {
+    if (!mainCameraReviewItems.length) {
+      return undefined;
+    }
+
+    const covering = mainCameraReviewItems.find((rev) => {
+      // Ultra-short intrusion cards need a wider focus window so event-clip
+      // fallback stays wired while the user watches the detail story.
+      const minWindow =
+        rev.severity === "intrusion" || rev.severity === "loitering" ? 30 : 0;
+      const cappedEnd = Math.min(
+        Math.max(
+          rev.end_time ?? rev.start_time + 120,
+          rev.start_time + minWindow,
+        ),
+        rev.start_time + 600,
+      );
+      return (
+        rev.start_time - REVIEW_PADDING <= currentTime &&
+        currentTime <= cappedEnd + REVIEW_PADDING
+      );
+    });
+    if (covering) {
+      return covering;
+    }
+
+    const target = recording?.startTime ?? startTime;
+    return [...mainCameraReviewItems].sort(
+      (a, b) =>
+        Math.abs(a.start_time - target) - Math.abs(b.start_time - target),
+    )[0];
+  }, [currentTime, mainCameraReviewItems, recording?.startTime, startTime]);
+
+  const fallbackEventId = focusedReview?.data?.detections?.[0];
+  const fallbackPosterUrl = focusedReview?.thumb_path
+    ? `${baseUrl}${focusedReview.thumb_path.replace("/media/frigate/", "")}`
+    : undefined;
+  const fallbackClipSeekSeconds = useMemo(() => {
+    if (!fallbackEventId || !focusedReview?.start_time) {
+      return 0;
+    }
+    const eventStart = Number(fallbackEventId.split("-")[0]);
+    if (!Number.isFinite(eventStart)) {
+      return 0;
+    }
+    return Math.max(0, focusedReview.start_time - eventStart);
+  }, [fallbackEventId, focusedReview?.start_time]);
   const onAnalysisOpen = useCallback(
     (open: boolean) => {
       if (open) {
@@ -547,7 +598,11 @@ export function RecordingView({
               className="flex items-center gap-2.5 rounded-lg"
               aria-label={t("label.back", { ns: "common" })}
               size="sm"
-              onClick={() => navigate(-1)}
+              onClick={() => {
+                // Clear recording overlay state so /intrusion|/loitering
+                // return to the card grid instead of a blank recordings shell.
+                navigate(location.pathname, { state: {}, replace: true });
+              }}
             >
               <IoMdArrowRoundBack className="size-5 text-secondary-foreground" />
               {isDesktop && (
@@ -762,6 +817,9 @@ export function RecordingView({
                   setFullResolution={setFullResolution}
                   toggleFullscreen={toggleFullscreen}
                   containerRef={mainLayoutRef}
+                  fallbackEventId={fallbackEventId}
+                  fallbackPosterUrl={fallbackPosterUrl}
+                  fallbackClipSeekSeconds={fallbackClipSeekSeconds}
                 />
               </div>
               {isDesktop && effectiveCameras.length > 1 && (
