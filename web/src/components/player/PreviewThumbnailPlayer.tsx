@@ -275,13 +275,27 @@ export default function PreviewThumbnailPlayer({
             </span>
           </div>
         )}
+        {!playingBack && review.severity === "abandoned" && (
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between bg-red-700/90 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+            <span>Abandoned</span>
+            <span className="truncate pl-2 normal-case">
+              {review.data.zones?.[0] ||
+                review.data.metadata?.zone ||
+                review.camera}
+              {review.data.metadata?.alone_seconds != null
+                ? ` · ${Math.round(review.data.metadata.alone_seconds)}s`
+                : ""}
+            </span>
+          </div>
+        )}
         {!playingBack && (
           <div
             className={cn(
               "rounded-t-l pointer-events-none absolute inset-x-0 top-0 h-[30%] w-full bg-gradient-to-b from-black/60 to-transparent",
               !isSafari && "z-10",
               (review.severity === "loitering" ||
-                review.severity === "intrusion") &&
+                review.severity === "intrusion" ||
+                review.severity === "abandoned") &&
                 "opacity-40",
             )}
           />
@@ -303,7 +317,8 @@ export default function PreviewThumbnailPlayer({
                   {(review.severity == "alert" ||
                     review.severity == "detection" ||
                     review.severity == "loitering" ||
-                    review.severity == "intrusion") && (
+                    review.severity == "intrusion" ||
+                    review.severity == "abandoned") && (
                     <>
                       <Chip
                         className={cn(
@@ -319,7 +334,9 @@ export default function PreviewThumbnailPlayer({
                                   : "bg-sky-600 from-sky-500 to-sky-700"
                               : review.severity === "intrusion"
                                 ? "bg-rose-700 from-rose-600 to-rose-800"
-                                : "bg-gray-500 from-gray-400 to-gray-500",
+                                : review.severity === "abandoned"
+                                  ? "bg-red-700 from-red-600 to-red-800"
+                                  : "bg-gray-500 from-gray-400 to-gray-500",
                         )}
                         onClick={() => onClick(review, false, true)}
                       >

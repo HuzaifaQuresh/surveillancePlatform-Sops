@@ -9,19 +9,20 @@ export interface ReviewSegment {
   data: ReviewData;
 }
 
-export type ReviewSeverity = "alert" | "detection" | "significant_motion" | "intrusion" | "loitering";
+export type ReviewSeverity = "alert" | "detection" | "significant_motion" | "intrusion" | "loitering" | "abandoned";
 
 /**
  * Sub-filters inside the main Alerts dashboard (Review page).
  * "all" is a legacy alias of "alert" kept for URL backward compatibility;
  * every severity is strictly routed to its own tab.
  */
-export type AlertSubTab = "all" | "alert" | "intrusion" | "loitering";
+export type AlertSubTab = "all" | "alert" | "intrusion" | "loitering" | "abandoned";
 
 export const ALERT_DASHBOARD_SEVERITIES: ReviewSeverity[] = [
   "alert",
   "intrusion",
   "loitering",
+  "abandoned",
 ];
 
 export function getAlertDashboardItems(
@@ -37,11 +38,13 @@ export function getAlertDashboardItems(
       return reviewItems.intrusion;
     case "loitering":
       return reviewItems.loitering;
+    case "abandoned":
+      return reviewItems.abandoned;
     case "alert":
     case "all":
     default:
       // Strict routing: the Alerts tab only shows generic object alerts.
-      // Intrusion and loitering segments live exclusively in their own tabs.
+      // Intrusion / loitering / abandoned live exclusively in their own tabs.
       return reviewItems.alert;
   }
 }
@@ -73,9 +76,13 @@ export type ReviewData = {
     adaptive_busy?: boolean;
     loitering_object_ids?: string[];
     intrusion_object_ids?: string[];
+    abandoned_object_ids?: string[];
     primary_object_id?: string;
     enter_time?: number;
     loitering_time?: number;
+    alone_seconds?: number;
+    bag_label?: string;
+    status?: string;
   };
 };
 
@@ -87,6 +94,7 @@ export type SegmentedReviewData =
       significant_motion: ReviewSegment[];
       intrusion: ReviewSegment[];
       loitering: ReviewSegment[];
+      abandoned: ReviewSegment[];
     }
   | undefined;
 
@@ -105,10 +113,12 @@ export type ReviewSummaryDay = {
   reviewed_detection: number;
   reviewed_intrusion: number;
   reviewed_loitering: number;
+  reviewed_abandoned: number;
   total_alert: number;
   total_detection: number;
   total_intrusion: number;
   total_loitering: number;
+  total_abandoned: number;
 };
 
 export type ReviewSummary = {

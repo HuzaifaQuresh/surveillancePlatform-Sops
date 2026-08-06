@@ -308,6 +308,16 @@ export interface CameraConfig {
         adaptive_suppress_info_when_busy?: boolean;
         adaptive_cooldown_scale?: number;
       };
+      abandoned: {
+        enabled: boolean;
+        bag_objects?: string[];
+        person_objects?: string[];
+        distance_threshold?: number;
+        unattended_time?: number;
+        cooldown_seconds?: number;
+        min_bag_score?: number;
+        carry_iou?: number;
+      };
       color: number[];
       friendly_name?: string;
     };

@@ -16,6 +16,7 @@ from typing import Any, Optional
 import cv2
 import numpy as np
 
+from frigate.behavior.abandoned import AbandonedEngine, AbandonedVerdict
 from frigate.behavior.loitering import LoiteringEngine, LoiteringVerdict
 from frigate.comms.detections_updater import DetectionSubscriber, DetectionTypeEnum
 from frigate.comms.inter_process import InterProcessRequestor
@@ -30,9 +31,10 @@ from frigate.const import (
     CLIPS_DIR,
     UPSERT_REVIEW_SEGMENT,
 )
-from frigate.models import ReviewSegment
+from frigate.models import ReviewSegment, Timeline
 from frigate.review.types import SeverityEnum
 from frigate.track.object_processing import ManualEventState, TrackedObject
+from frigate.util.builtin import to_relative_box
 from frigate.util.image import (
     SharedMemoryFrameManager,
     calculate_16_9_crop,
@@ -72,6 +74,7 @@ class PendingReviewSegment:
         self.last_alert_time: float | None = None
         self.last_intrusion_time: float | None = None
         self.last_loitering_time: float | None = None
+        self.last_abandoned_time: float | None = None
         self.last_detection_time: float = frame_time
 
         if severity == SeverityEnum.alert:
@@ -80,6 +83,8 @@ class PendingReviewSegment:
             self.last_intrusion_time = frame_time
         elif severity == SeverityEnum.loitering:
             self.last_loitering_time = frame_time
+        elif severity == SeverityEnum.abandoned:
+            self.last_abandoned_time = frame_time
 
         # thumbnail
         self._frame = np.zeros((THUMB_HEIGHT * 3 // 2, THUMB_WIDTH), np.uint8)
@@ -184,6 +189,9 @@ class PendingReviewSegment:
         elif self.severity == SeverityEnum.intrusion:
             box_color = (60, 60, 220)  # red
             banner = "INTRUSION"
+        elif self.severity == SeverityEnum.abandoned:
+            box_color = (0, 0, 220)  # bright red
+            banner = "ABANDONED"
         elif self.severity == SeverityEnum.alert:
             box_color = (0, 165, 255)  # orange
             banner = "ALERT"
@@ -252,6 +260,15 @@ class PendingReviewSegment:
                 info_parts.append(level or "loitering")
                 if dwell is not None:
                     info_parts.append(f"{int(dwell)}s")
+            if self.severity == SeverityEnum.abandoned:
+                alone = (
+                    self.metadata.get("alone_seconds")
+                    if isinstance(self.metadata, dict)
+                    else None
+                )
+                info_parts.append("abandoned")
+                if alone is not None:
+                    info_parts.append(f"{int(alone)}s")
             if score is not None:
                 try:
                     info_parts.append(f"{float(score):.0%}")
@@ -280,6 +297,8 @@ class PendingReviewSegment:
         title = banner
         if self.severity == SeverityEnum.loitering and level:
             title = f"LOITERING · {str(level).upper()}"
+        if self.severity == SeverityEnum.abandoned:
+            title = "ABANDONED BAG"
         if self.zones:
             title = f"{title} · {self.zones[0]}"
         cv2.putText(
@@ -304,6 +323,8 @@ class PendingReviewSegment:
                 end_time = self.last_intrusion_time
             elif self.severity == SeverityEnum.loitering:
                 end_time = self.last_loitering_time
+            elif self.severity == SeverityEnum.abandoned:
+                end_time = self.last_abandoned_time
             else:
                 end_time = self.last_detection_time
 
@@ -349,9 +370,12 @@ class ActiveObjects:
         all_objects: list[TrackedObject],
         loitering_engine: LoiteringEngine | None = None,
         enforce_loitering_cooldown: bool = True,
+        abandoned_engine: AbandonedEngine | None = None,
+        enforce_abandoned_cooldown: bool = True,
     ):
         self.camera_config = camera_config
         self.loitering_verdicts: dict[str, LoiteringVerdict] = {}
+        self.abandoned_verdicts: dict[str, AbandonedVerdict] = {}
 
         # get current categorization of objects to know if
         # these objects are currently being categorized
@@ -360,6 +384,7 @@ class ActiveObjects:
             "detections": [],
             "intrusion": [],
             "loitering": [],
+            "abandoned": [],
         }
 
         for o in all_objects:
@@ -529,6 +554,10 @@ class ActiveObjects:
             ):
                 continue
 
+            # Bag labels owned by abandoned (AOD) zones stay off alert/detection tabs.
+            if self._is_abandoned_bag_label(o["label"]):
+                continue
+
             if (
                 o["label"] in camera_config.review.alerts.labels
                 and (
@@ -562,12 +591,123 @@ class ActiveObjects:
                 self.categorized_objects["detections"].append(o)
                 continue
 
+        # Second pass: abandoned baggage needs bag+person association.
+        if abandoned_engine is not None:
+            self._evaluate_abandoned(
+                all_objects,
+                frame_time,
+                abandoned_engine,
+                enforce_abandoned_cooldown,
+            )
+
+    def _is_abandoned_bag_label(self, label: str) -> bool:
+        for zone in self.camera_config.zones.values():
+            abandoned = getattr(zone, "abandoned", None)
+            if not abandoned or not abandoned.enabled:
+                continue
+            bag_objects = list(abandoned.bag_objects or [])
+            if not bag_objects or label in bag_objects:
+                return True
+        return False
+
+    @staticmethod
+    def _as_dict(obj: Any) -> dict[str, Any]:
+        if isinstance(obj, dict):
+            return obj
+        if hasattr(obj, "to_dict"):
+            try:
+                return obj.to_dict()
+            except Exception:
+                pass
+        data = getattr(obj, "obj_data", None)
+        if isinstance(data, dict):
+            return data
+        return {}
+
+    @staticmethod
+    def _point_in_zone(zone: Any, point: tuple[float, float]) -> bool:
+        contour = getattr(zone, "contour", None)
+        if contour is None or len(contour) < 3:
+            return False
+        try:
+            return cv2.pointPolygonTest(contour, point, False) >= 0
+        except Exception:
+            return False
+
+    def _bag_in_abandoned_zone(
+        self, bag: dict[str, Any], zone_name: str, zone: Any
+    ) -> bool:
+        if zone_name in (bag.get("current_zones") or []):
+            return True
+        box = bag.get("box") or []
+        centroid = bag.get("centroid")
+        if centroid and len(centroid) >= 2:
+            pt = (float(centroid[0]), float(centroid[1]))
+        elif len(box) >= 4:
+            pt = ((float(box[0]) + float(box[2])) / 2, (float(box[1]) + float(box[3])) / 2)
+        else:
+            return False
+        return self._point_in_zone(zone, pt)
+
+    def _evaluate_abandoned(
+        self,
+        all_objects: list[TrackedObject],
+        frame_time: float,
+        abandoned_engine: AbandonedEngine,
+        enforce_cooldown: bool,
+    ) -> None:
+        object_dicts = [self._as_dict(o) for o in all_objects]
+        object_dicts = [d for d in object_dicts if d and not d.get("false_positive")]
+        person_tracks = [
+            d
+            for d in object_dicts
+            if d.get("label") == "person" or d.get("label") in ("person",)
+        ]
+        # Keep person tracks that match any zone's person_objects (default person).
+        bag_by_id: dict[str, Any] = {}
+        for zone_name, zone in self.camera_config.zones.items():
+            abandoned = getattr(zone, "abandoned", None)
+            if not abandoned or not abandoned.enabled:
+                continue
+            bag_labels = set(abandoned.bag_objects or ["suitcase", "handbag", "backpack"])
+            person_labels = set(abandoned.person_objects or ["person"])
+            persons = [p for p in object_dicts if p.get("label") in person_labels]
+            if not persons:
+                persons = person_tracks
+            for obj in object_dicts:
+                if obj.get("label") not in bag_labels:
+                    continue
+                if not self._bag_in_abandoned_zone(obj, zone_name, zone):
+                    continue
+                verdict = abandoned_engine.evaluate(
+                    obj,
+                    persons,
+                    self.camera_config,
+                    zone_name,
+                    now=frame_time,
+                    enforce_cooldown=enforce_cooldown,
+                )
+                if not verdict.accepted:
+                    continue
+                bag_id = str(obj.get("id") or "")
+                self.abandoned_verdicts[bag_id] = verdict
+                if bag_id not in bag_by_id:
+                    # Keep dict form (same as loitering/intrusion lanes).
+                    bag_by_id[bag_id] = obj
+                    zones = list(obj.get("current_zones") or [])
+                    if zone_name not in zones:
+                        zones.append(zone_name)
+                    obj["current_zones"] = zones
+                    obj["zone_abandoned_confirmed"] = [zone_name]
+                    self.categorized_objects["abandoned"].append(obj)
+
     def has_active_objects(self) -> bool:
         return (
             len(self.categorized_objects["alerts"]) > 0
             or len(self.categorized_objects["detections"]) > 0
             or len(self.categorized_objects["intrusion"]) > 0
             or len(self.categorized_objects["loitering"]) > 0
+            or len(self.categorized_objects["abandoned"]) > 0
         )
 
     def has_activity_category(self, severity: SeverityEnum) -> bool:
@@ -595,6 +735,12 @@ class ActiveObjects:
         ):
             return True
 
+        if (
+            severity == SeverityEnum.abandoned
+            and len(self.categorized_objects["abandoned"]) > 0
+        ):
+            return True
+
         return False
 
     def get_all_objects(self) -> list[TrackedObject]:
@@ -602,6 +748,7 @@ class ActiveObjects:
             self.categorized_objects["alerts"]
             + self.categorized_objects["intrusion"]
             + self.categorized_objects["loitering"]
+            + self.categorized_objects["abandoned"]
             + self.categorized_objects["detections"]
         )
 
@@ -689,20 +836,43 @@ class ActiveObjects:
         best = min(objs, key=lambda o: float(o.get("start_time") or 0))
         return self.metadata_for_intrusion_id(best["id"])
 
+    def abandoned_object_by_id(self, object_id: str) -> dict[str, Any] | None:
+        for obj in self.categorized_objects["abandoned"]:
+            if obj["id"] == object_id:
+                return obj
+        return None
+
+    def metadata_for_abandoned_id(self, object_id: str) -> dict[str, Any] | None:
+        verdict = self.abandoned_verdicts.get(object_id)
+        if verdict is None:
+            return None
+        return verdict.to_metadata()
+
+    def primary_abandoned_metadata(self) -> dict[str, Any] | None:
+        if not self.abandoned_verdicts:
+            return None
+        best_id, _best = max(
+            self.abandoned_verdicts.items(),
+            key=lambda item: item[1].alone_seconds,
+        )
+        return self.metadata_for_abandoned_id(best_id)
+
 
 class ReviewSegmentMaintainer(threading.Thread):
     """Maintain review segments.
 
-    Each camera may have up to three parallel lanes so intrusion and loitering
+    Each camera may have parallel lanes so intrusion, loitering, and abandoned
     work at the same time on the same camera without stealing each other:
 
       - ``intrusion``  → instant zone-enter cards
       - ``loitering``  → verified dwell cards
+      - ``abandoned``  → unattended bag cards (AOD)
       - ``default``    → generic object alert / detection cards
     """
 
     LANE_INTRUSION = "intrusion"
     LANE_LOITERING = "loitering"
+    LANE_ABANDONED = "abandoned"
     LANE_DEFAULT = "default"
 
     def __init__(self, config: FrigateConfig, stop_event: MpEvent):
@@ -729,6 +899,7 @@ class ReviewSegmentMaintainer(threading.Thread):
         self.detection_subscriber = DetectionSubscriber(DetectionTypeEnum.all.value)
         self.review_publisher = ReviewDataPublisher("")
         self.loitering_engine = LoiteringEngine()
+        self.abandoned_engine = AbandonedEngine()
 
         # manual events
         self.indefinite_events: dict[str, dict[str, Any]] = {}
@@ -747,6 +918,8 @@ class ReviewSegmentMaintainer(threading.Thread):
             return ReviewSegmentMaintainer.LANE_INTRUSION
         if severity == SeverityEnum.loitering:
             return ReviewSegmentMaintainer.LANE_LOITERING
+        if severity == SeverityEnum.abandoned:
+            return ReviewSegmentMaintainer.LANE_ABANDONED
         return ReviewSegmentMaintainer.LANE_DEFAULT
 
     def _camera_lanes(self, camera: str) -> dict[str, PendingReviewSegment]:
@@ -773,6 +946,7 @@ class ReviewSegmentMaintainer(threading.Thread):
     def _publish_review_status(self, camera: str) -> None:
         """MQTT status reflects the highest-priority open lane on this camera."""
         priority = {
+            SeverityEnum.abandoned: 5,
             SeverityEnum.intrusion: 4,
             SeverityEnum.loitering: 3,
             SeverityEnum.alert: 2,
@@ -877,13 +1051,18 @@ class ReviewSegmentMaintainer(threading.Thread):
         # get active objects + objects loitering in loitering zones
         # While an open loitering review is active, do not re-apply cooldown
         # or the segment will lose activity and end immediately.
-        enforce_cooldown = segment.severity != SeverityEnum.loitering
+        enforce_cooldown = segment.severity not in (
+            SeverityEnum.loitering,
+            SeverityEnum.abandoned,
+        )
         activity = ActiveObjects(
             frame_time,
             camera_config,
             objects,
             self.loitering_engine,
             enforce_loitering_cooldown=enforce_cooldown,
+            abandoned_engine=self.abandoned_engine,
+            enforce_abandoned_cooldown=segment.severity != SeverityEnum.abandoned,
         )
         prev_data = segment.get_data(False)
         has_activity = False
@@ -905,12 +1084,20 @@ class ReviewSegmentMaintainer(threading.Thread):
         # below after last_intrusion_time + grace (same pattern as detection).
         # Loitering early-close above is intentionally unchanged.
 
+        if segment.severity == SeverityEnum.abandoned:
+            sticky_id = (segment.metadata or {}).get("primary_object_id")
+            if sticky_id and not self._primary_abandoned_alive(sticky_id, objects):
+                self._publish_segment_end(segment, prev_data)
+                return
+
         # Lane-scoped activity: each card only cares about its own concept.
         # Intrusion and loitering never upgrade/steal each other.
         if segment.severity == SeverityEnum.loitering:
             lane_active = activity.has_activity_category(SeverityEnum.loitering)
         elif segment.severity == SeverityEnum.intrusion:
             lane_active = activity.has_activity_category(SeverityEnum.intrusion)
+        elif segment.severity == SeverityEnum.abandoned:
+            lane_active = activity.has_activity_category(SeverityEnum.abandoned)
         else:
             lane_active = activity.has_activity_category(
                 SeverityEnum.alert
@@ -976,6 +1163,29 @@ class ReviewSegmentMaintainer(threading.Thread):
                 else:
                     self._lock_intrusion_to_primary(segment, activity)
 
+            elif segment.severity == SeverityEnum.abandoned:
+                sticky_id = (segment.metadata or {}).get("primary_object_id")
+                primary_active = bool(
+                    sticky_id and activity.abandoned_object_by_id(sticky_id)
+                )
+                if not sticky_id:
+                    segment.metadata = activity.primary_abandoned_metadata()
+                    sticky_id = (segment.metadata or {}).get("primary_object_id")
+                    segment.last_abandoned_time = frame_time
+                    self._mark_abandoned_cooldowns(
+                        activity, camera_config, frame_time, only_id=sticky_id
+                    )
+                    should_update_state = True
+                    should_update_image = True
+                elif primary_active:
+                    meta = activity.metadata_for_abandoned_id(sticky_id)
+                    if meta:
+                        segment.metadata = meta
+                    segment.last_abandoned_time = frame_time
+                    should_update_state = True
+                else:
+                    segment.last_abandoned_time = frame_time
+
             else:
                 if activity.has_activity_category(SeverityEnum.alert):
                     segment.last_alert_time = frame_time
@@ -997,6 +1207,11 @@ class ReviewSegmentMaintainer(threading.Thread):
                     if sticky_id and object["id"] != sticky_id:
                         continue
                     if object not in activity.categorized_objects["intrusion"]:
+                        continue
+                elif segment.severity == SeverityEnum.abandoned:
+                    if sticky_id and object["id"] != sticky_id:
+                        continue
+                    if object not in activity.categorized_objects["abandoned"]:
                         continue
                 else:
                     # Default lane: generic alerts/detections only
@@ -1027,6 +1242,10 @@ class ReviewSegmentMaintainer(threading.Thread):
                 self._lock_loitering_to_primary(segment, activity)
             elif segment.severity == SeverityEnum.intrusion:
                 self._lock_intrusion_to_primary(segment, activity)
+            elif segment.severity == SeverityEnum.abandoned:
+                sticky = (segment.metadata or {}).get("primary_object_id")
+                if sticky and sticky in segment.detections:
+                    segment.detections = {sticky: segment.detections[sticky]}
 
             if len(activity.get_all_objects()) > segment.frame_active_count:
                 should_update_state = True
@@ -1190,7 +1409,11 @@ class ReviewSegmentMaintainer(threading.Thread):
         """
         camera_config = self.config.cameras[camera]
         activity = ActiveObjects(
-            frame_time, camera_config, objects, self.loitering_engine
+            frame_time,
+            camera_config,
+            objects,
+            self.loitering_engine,
+            abandoned_engine=self.abandoned_engine,
         )
 
         if activity.has_activity_category(SeverityEnum.intrusion) and not self._get_lane(
@@ -1213,6 +1436,17 @@ class ReviewSegmentMaintainer(threading.Thread):
                 frame_time,
                 activity,
                 SeverityEnum.loitering,
+            )
+
+        if activity.has_activity_category(SeverityEnum.abandoned) and not self._get_lane(
+            camera, self.LANE_ABANDONED
+        ):
+            self._start_lane_segment(
+                camera,
+                frame_name,
+                frame_time,
+                activity,
+                SeverityEnum.abandoned,
             )
 
         # Generic Object Alert / detection lane — only when alerts/detections
@@ -1261,6 +1495,9 @@ class ReviewSegmentMaintainer(threading.Thread):
         elif severity == SeverityEnum.intrusion:
             source_objs = list(activity.categorized_objects["intrusion"])
             metadata = activity.primary_intrusion_metadata()
+        elif severity == SeverityEnum.abandoned:
+            source_objs = list(activity.categorized_objects["abandoned"])
+            metadata = activity.primary_abandoned_metadata()
         elif severity == SeverityEnum.alert:
             source_objs = list(activity.categorized_objects["alerts"])
         else:
@@ -1278,7 +1515,11 @@ class ReviewSegmentMaintainer(threading.Thread):
                 if zone not in zones:
                     zones.append(zone)
 
-        if severity in (SeverityEnum.loitering, SeverityEnum.intrusion):
+        if severity in (
+            SeverityEnum.loitering,
+            SeverityEnum.intrusion,
+            SeverityEnum.abandoned,
+        ):
             primary = (metadata or {}).get("primary_object_id")
             behavior_zone = (metadata or {}).get("zone")
             # Card zone label must match the lane's zone — never mix the other
@@ -1291,17 +1532,22 @@ class ReviewSegmentMaintainer(threading.Thread):
                     {primary: sub_labels[primary]} if primary in sub_labels else {}
                 )
             elif primary:
-                lookup = (
-                    activity.loitering_object_by_id
-                    if severity == SeverityEnum.loitering
-                    else activity.intrusion_object_by_id
-                )
+                if severity == SeverityEnum.loitering:
+                    lookup = activity.loitering_object_by_id
+                elif severity == SeverityEnum.intrusion:
+                    lookup = activity.intrusion_object_by_id
+                else:
+                    lookup = activity.abandoned_object_by_id
                 obj = lookup(primary)
                 if obj is not None:
                     detections = {primary: obj["label"]}
                     sub_labels = {}
                     if not behavior_zone:
                         zones = list(obj.get("current_zones") or [])
+                    if severity == SeverityEnum.abandoned and metadata:
+                        z = metadata.get("zone")
+                        if z and z not in zones:
+                            zones = [z]
 
         if not detections:
             return
@@ -1328,6 +1574,16 @@ class ReviewSegmentMaintainer(threading.Thread):
             )
         elif severity == SeverityEnum.intrusion:
             self._lock_intrusion_to_primary(segment, activity)
+        elif severity == SeverityEnum.abandoned:
+            self._mark_abandoned_cooldowns(
+                activity,
+                camera_config,
+                frame_time,
+                only_id=(metadata or {}).get("primary_object_id"),
+            )
+            self._record_abandoned_timeline(
+                camera, frame_time, source_objs, metadata
+            )
 
         try:
             yuv_frame = self.frame_manager.get(
@@ -1641,7 +1897,95 @@ class ReviewSegmentMaintainer(threading.Thread):
                 return [o for o in activity.get_all_objects() if o["id"] in keep]
             objs = list(activity.categorized_objects["intrusion"])
             return objs[:1] if objs else []
+        if segment.severity == SeverityEnum.abandoned:
+            sticky = (segment.metadata or {}).get("primary_object_id")
+            if sticky:
+                obj = activity.abandoned_object_by_id(sticky)
+                if obj is not None:
+                    return [obj]
+                keep = {sticky}
+                return [o for o in activity.get_all_objects() if o["id"] in keep]
+            objs = list(activity.categorized_objects["abandoned"])
+            return objs[:1] if objs else []
         return activity.get_all_objects()
+
+    def _primary_abandoned_alive(
+        self,
+        sticky_id: str | None,
+        objects: list,
+    ) -> bool:
+        if not sticky_id:
+            return False
+        for obj in objects:
+            d = ActiveObjects._as_dict(obj)
+            if d.get("id") == sticky_id and not d.get("false_positive"):
+                return True
+        return False
+
+    def _mark_abandoned_cooldowns(
+        self,
+        activity: ActiveObjects,
+        camera_config: CameraConfig,
+        frame_time: float,
+        only_id: str | None = None,
+    ) -> None:
+        for obj in activity.categorized_objects["abandoned"]:
+            if only_id is not None and obj["id"] != only_id:
+                continue
+            verdict = activity.abandoned_verdicts.get(obj["id"])
+            if not verdict or not verdict.accepted:
+                continue
+            self.abandoned_engine.mark_alerted(
+                camera_config.name, verdict.zone, verdict.bag_id, frame_time
+            )
+
+    def _record_abandoned_timeline(
+        self,
+        camera: str,
+        frame_time: float,
+        source_objs: list[dict[str, Any]],
+        metadata: dict[str, Any] | None,
+    ) -> None:
+        """Insert a timeline row when an abandoned review lane opens."""
+        if not source_objs:
+            return
+        camera_config = self.config.cameras.get(camera)
+        if camera_config is None:
+            return
+        obj = source_objs[0]
+        zone = (metadata or {}).get("zone")
+        zones = [zone] if zone else list(obj.get("current_zones") or [])
+        box = obj.get("box") or [0, 0, 0, 0]
+        region = obj.get("region") or box
+        try:
+            Timeline.insert(
+                {
+                    Timeline.timestamp: frame_time,
+                    Timeline.camera: camera,
+                    Timeline.source: "tracked_object",
+                    Timeline.source_id: obj.get("id") or "",
+                    Timeline.class_type: "abandoned",
+                    Timeline.data: {
+                        "box": to_relative_box(
+                            camera_config.detect.width,
+                            camera_config.detect.height,
+                            box,
+                        ),
+                        "label": obj.get("label") or "suitcase",
+                        "sub_label": obj.get("sub_label"),
+                        "region": to_relative_box(
+                            camera_config.detect.width,
+                            camera_config.detect.height,
+                            region,
+                        ),
+                        "attribute": "",
+                        "score": obj.get("score") or 0,
+                        "zones": zones,
+                    },
+                }
+            ).execute()
+        except Exception:
+            logger.exception("Failed to record abandoned timeline entry")
 
     def _mark_loitering_cooldowns(
         self,

@@ -201,6 +201,22 @@ export default function ZoneEditPane({
       intrusion_objects: z.array(z.string()).optional(),
       loitering_enabled: z.boolean().default(false),
       loitering_objects: z.array(z.string()).optional(),
+      abandoned_enabled: z.boolean().default(false),
+      abandoned_unattended_time: z.coerce
+        .number()
+        .min(0.5)
+        .optional()
+        .or(z.literal("")),
+      abandoned_distance_threshold: z.coerce
+        .number()
+        .min(10)
+        .optional()
+        .or(z.literal("")),
+      abandoned_cooldown_seconds: z.coerce
+        .number()
+        .min(0)
+        .optional()
+        .or(z.literal("")),
       grace_seconds: z.coerce
         .number()
         .min(0)
@@ -341,6 +357,22 @@ export default function ZoneEditPane({
              (config?.cameras[polygon.camera]?.zones[polygon.name]?.loitering_time !== undefined &&
               config?.cameras[polygon.camera]?.zones[polygon.name]?.loitering_time > 0))
           : false,
+      abandoned_enabled:
+        (polygon?.camera && polygon?.name)
+          ? (config?.cameras[polygon.camera]?.zones[polygon.name]?.abandoned?.enabled ?? false)
+          : false,
+      abandoned_unattended_time:
+        (polygon?.camera && polygon?.name)
+          ? (config?.cameras[polygon.camera]?.zones[polygon.name]?.abandoned?.unattended_time ?? 5)
+          : 5,
+      abandoned_distance_threshold:
+        (polygon?.camera && polygon?.name)
+          ? (config?.cameras[polygon.camera]?.zones[polygon.name]?.abandoned?.distance_threshold ?? 100)
+          : 100,
+      abandoned_cooldown_seconds:
+        (polygon?.camera && polygon?.name)
+          ? (config?.cameras[polygon.camera]?.zones[polygon.name]?.abandoned?.cooldown_seconds ?? 120)
+          : 120,
       inertia:
         (polygon?.camera && polygon?.name)
           ? (config?.cameras[polygon.camera]?.zones[polygon.name]?.intrusion?.inertia ??
@@ -463,6 +495,10 @@ export default function ZoneEditPane({
         friendly_name,
         intrusion_enabled,
         loitering_enabled,
+        abandoned_enabled,
+        abandoned_unattended_time,
+        abandoned_distance_threshold,
+        abandoned_cooldown_seconds,
         inertia,
         loitering_time,
         grace_seconds,
@@ -585,6 +621,21 @@ export default function ZoneEditPane({
       
       const loiteringEnabledQuery = `&cameras.${polygon?.camera}.zones.${zoneName}.loitering.enabled=${loitering_enabled ? "True" : "False"}`;
       const loiteringTimeQuery = loitering_time >= 0 ? `&cameras.${polygon?.camera}.zones.${zoneName}.loitering.loitering_time=${loitering_time}` : "";
+      const abandonedEnabledQuery = `&cameras.${polygon?.camera}.zones.${zoneName}.abandoned.enabled=${abandoned_enabled ? "True" : "False"}`;
+      const abandonedTimeQuery =
+        abandoned_unattended_time !== "" && abandoned_unattended_time !== undefined
+          ? `&cameras.${polygon?.camera}.zones.${zoneName}.abandoned.unattended_time=${abandoned_unattended_time}`
+          : "";
+      const abandonedDistanceQuery =
+        abandoned_distance_threshold !== "" &&
+        abandoned_distance_threshold !== undefined
+          ? `&cameras.${polygon?.camera}.zones.${zoneName}.abandoned.distance_threshold=${abandoned_distance_threshold}`
+          : "";
+      const abandonedCooldownQuery =
+        abandoned_cooldown_seconds !== "" &&
+        abandoned_cooldown_seconds !== undefined
+          ? `&cameras.${polygon?.camera}.zones.${zoneName}.abandoned.cooldown_seconds=${abandoned_cooldown_seconds}`
+          : "";
       const graceQuery =
         grace_seconds !== "" && grace_seconds !== undefined
           ? `&cameras.${polygon?.camera}.zones.${zoneName}.loitering.grace_seconds=${grace_seconds}`
@@ -680,7 +731,7 @@ export default function ZoneEditPane({
 
       axios
         .put(
-          `config/set?cameras.${polygon?.camera}.zones.${zoneName}.coordinates=${coordinates}${intrusionEnabledQuery}${intrusionInertiaQuery}${loiteringEnabledQuery}${loiteringTimeQuery}${graceQuery}${cooldownQuery}${minScoreQuery}${zoneWeightQuery}${afterHoursQuery}${bizStartQuery}${bizEndQuery}${identityEnabledQuery}${allowIdentitiesQuery}${denyIdentitiesQuery}${allowModeQuery}${unknownBoostQuery}${adaptiveEnabledQuery}${adaptiveBusyQuery}${adaptiveSuppressQuery}${adaptiveCooldownQuery}${speedThresholdQuery}${distancesQuery}${rootObjectsQuery}${intrusionObjectsQuery}${loiteringObjectsQuery}${friendlyNameQuery}${alertQueries}${detectionQueries}`,
+          `config/set?cameras.${polygon?.camera}.zones.${zoneName}.coordinates=${coordinates}${intrusionEnabledQuery}${intrusionInertiaQuery}${loiteringEnabledQuery}${loiteringTimeQuery}${graceQuery}${cooldownQuery}${minScoreQuery}${zoneWeightQuery}${afterHoursQuery}${bizStartQuery}${bizEndQuery}${identityEnabledQuery}${allowIdentitiesQuery}${denyIdentitiesQuery}${allowModeQuery}${unknownBoostQuery}${adaptiveEnabledQuery}${adaptiveBusyQuery}${adaptiveSuppressQuery}${adaptiveCooldownQuery}${abandonedEnabledQuery}${abandonedTimeQuery}${abandonedDistanceQuery}${abandonedCooldownQuery}${speedThresholdQuery}${distancesQuery}${rootObjectsQuery}${intrusionObjectsQuery}${loiteringObjectsQuery}${friendlyNameQuery}${alertQueries}${detectionQueries}`,
           {
             requires_restart: 0,
             update_topic: `config/cameras/${polygon.camera}/zones`,
@@ -1186,6 +1237,88 @@ export default function ZoneEditPane({
                     }}
                   />
                 </FormItem>
+              </div>
+            )}
+          </div>
+
+          <Separator className="my-2 flex bg-secondary" />
+          <div className="space-y-4 border rounded-lg p-3 bg-card/50">
+            <FormField
+              control={form.control}
+              name="abandoned_enabled"
+              render={({ field }) => (
+                <FormItem className="flex items-center justify-between">
+                  <div>
+                    <FormLabel className="text-base">Abandoned Bag Detection</FormLabel>
+                    <FormDescription>
+                      Alert when a bag/suitcase stays unattended in this zone
+                    </FormDescription>
+                  </div>
+                  <FormControl>
+                    <Switch checked={field.value} onCheckedChange={field.onChange} />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+            {form.watch("abandoned_enabled") && (
+              <div className="space-y-4 pt-2">
+                <FormField
+                  control={form.control}
+                  name="abandoned_unattended_time"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Unattended time (seconds)</FormLabel>
+                      <FormControl>
+                        <Input
+                          className="text-md w-full border border-input bg-background p-2"
+                          placeholder="5"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        How long a bag must be alone before an abandoned alert
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="abandoned_distance_threshold"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Owner distance threshold (px)</FormLabel>
+                      <FormControl>
+                        <Input
+                          className="text-md w-full border border-input bg-background p-2"
+                          placeholder="100"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        Max person-to-bag distance to count as attended (~1080p)
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="abandoned_cooldown_seconds"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Cooldownoldown (seconds)</FormLabel>
+                      <FormControl>
+                        <Input
+                          className="text-md w-full border border-input bg-background p-2"
+                          placeholder="120"
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               </div>
             )}
           </div>

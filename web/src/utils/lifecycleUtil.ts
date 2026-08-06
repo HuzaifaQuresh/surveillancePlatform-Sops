@@ -57,6 +57,12 @@ export function getLifecycleItemDescription(
         { label, zones },
         `${label} intrusion`,
       );
+    case "abandoned":
+      return lifecycleText(
+        "abandoned",
+        { label, zones },
+        `${label} abandoned in ${zones}`,
+      );
     case "left_zone":
       return lifecycleText("left_zone", { label, zones }, `${label} left`);
     case "active":

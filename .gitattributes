@@ -1,0 +1,5 @@
+# Prevent CRLF from breaking Linux scripts / s6-rc files on Windows checkouts
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+docker/main/rootfs/etc/s6-overlay/** text eol=lf

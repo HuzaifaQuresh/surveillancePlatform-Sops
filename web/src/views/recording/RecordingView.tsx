@@ -145,7 +145,11 @@ export function RecordingView({
     // When opened from Loitering / Intrusion, keep detail stream focused on
     // that severity so passerby object-alert cards do not pollute the story.
     const focusSeverity = recording?.severity;
-    if (focusSeverity === "loitering" || focusSeverity === "intrusion") {
+    if (
+      focusSeverity === "loitering" ||
+      focusSeverity === "intrusion" ||
+      focusSeverity === "abandoned"
+    ) {
       return items.filter((item) => item.severity === focusSeverity);
     }
     return items;

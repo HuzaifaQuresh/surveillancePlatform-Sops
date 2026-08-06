@@ -5,6 +5,7 @@ export enum LifecycleClassType {
   LEFT_ZONE = "left_zone",
   LOITERING = "loitering",
   INTRUSION = "intrusion",
+  ABANDONED = "abandoned",
   ATTRIBUTE = "attribute",
   ACTIVE = "active",
   STATIONARY = "stationary",

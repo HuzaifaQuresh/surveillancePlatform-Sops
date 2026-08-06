@@ -103,6 +103,11 @@
     --severity_loitering_dimmed: hsl(217, 70%, 62%);
     --severity_loitering_dimmed: 217 70% 62%;
 
+    --severity_abandoned: hsl(0, 84%, 45%);
+    --severity_abandoned: 0 84% 45%;
+    --severity_abandoned_dimmed: hsl(0, 70%, 60%);
+    --severity_abandoned_dimmed: 0 70% 60%;
+
     --motion_review: hsl(44, 94%, 50%);
     --motion_review: 44 94% 50%;
 

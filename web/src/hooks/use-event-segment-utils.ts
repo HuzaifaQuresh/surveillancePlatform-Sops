@@ -41,6 +41,8 @@ export const useEventSegmentUtils = (
         return 4;
       case "loitering":
         return 5;
+      case "abandoned":
+        return 6;
       default:
         return 0;
     }

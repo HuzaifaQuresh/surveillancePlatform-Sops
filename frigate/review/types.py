@@ -6,3 +6,4 @@ class SeverityEnum(str, Enum):
     detection = "detection"
     intrusion = "intrusion"
     loitering = "loitering"
+    abandoned = "abandoned"

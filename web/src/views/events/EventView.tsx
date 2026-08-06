@@ -79,7 +79,12 @@ type EventViewProps = {
   updateFilter: (filter: ReviewFilter) => void;
 };
 
-const ALERT_FAMILY: ReviewSeverity[] = ["alert", "intrusion", "loitering"];
+const ALERT_FAMILY: ReviewSeverity[] = [
+  "alert",
+  "intrusion",
+  "loitering",
+  "abandoned",
+];
 
 function routeForSeverity(severity: ReviewSeverity): string {
   switch (severity) {
@@ -87,6 +92,8 @@ function routeForSeverity(severity: ReviewSeverity): string {
       return "/intrusion";
     case "loitering":
       return "/loitering";
+    case "abandoned":
+      return "/abandoned";
     case "detection":
       return "/review?severity=detection";
     case "significant_motion":
@@ -131,6 +138,7 @@ export default function EventView({
         significant_motion: -1,
         intrusion: -1,
         loitering: -1,
+        abandoned: -1,
       };
     }
 
@@ -150,6 +158,7 @@ export default function EventView({
         significant_motion: 0,
         intrusion: 0,
         loitering: 0,
+        abandoned: 0,
       };
     }
 
@@ -159,6 +168,7 @@ export default function EventView({
         detection: summary.total_detection ?? 0,
         intrusion: summary.total_intrusion ?? 0,
         loitering: summary.total_loitering ?? 0,
+        abandoned: summary.total_abandoned ?? 0,
         significant_motion: 0,
       };
     } else {
@@ -170,6 +180,8 @@ export default function EventView({
           (summary.total_intrusion ?? 0) - (summary.reviewed_intrusion ?? 0),
         loitering:
           (summary.total_loitering ?? 0) - (summary.reviewed_loitering ?? 0),
+        abandoned:
+          (summary.total_abandoned ?? 0) - (summary.reviewed_abandoned ?? 0),
         significant_motion: 0,
       };
     }
@@ -215,7 +227,8 @@ export default function EventView({
           timelineType:
             detail ||
             review.severity === "intrusion" ||
-            review.severity === "loitering"
+            review.severity === "loitering" ||
+            review.severity === "abandoned"
               ? "detail"
               : undefined,
         });
@@ -453,6 +466,37 @@ export default function EventView({
                 {t("alertSubTabs.loitering")}
                 {reviewCounts.loitering > -1 ? (
                   ` ∙ ${reviewCounts.loitering}`
+                ) : (
+                  <ActivityIndicator className="ml-2 size-4" />
+                )}
+              </div>
+            </div>
+          </ToggleGroupItem>
+          <ToggleGroupItem
+            className={cn(
+              severityToggle != "abandoned" && "text-muted-foreground",
+            )}
+            value="abandoned"
+            aria-label={t("alertSubTabs.abandoned")}
+          >
+            <div
+              className={cn(
+                "flex size-6 items-center justify-center rounded text-severity_abandoned sm:hidden",
+                severityToggle == "abandoned" ? "font-semibold" : "font-medium",
+              )}
+            >
+              {reviewCounts.abandoned > -1 ? (
+                reviewCounts.abandoned
+              ) : (
+                <ActivityIndicator className="size-4" />
+              )}
+            </div>
+            <div className="hidden items-center sm:flex">
+              <MdCircle className="size-2 text-severity_abandoned md:mr-[10px]" />
+              <div className="hidden md:flex md:flex-row md:items-center">
+                {t("alertSubTabs.abandoned")}
+                {reviewCounts.abandoned > -1 ? (
+                  ` ∙ ${reviewCounts.abandoned}`
                 ) : (
                   <ActivityIndicator className="ml-2 size-4" />
                 )}

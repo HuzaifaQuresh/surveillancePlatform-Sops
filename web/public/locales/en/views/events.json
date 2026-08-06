@@ -12,13 +12,15 @@
     "motion": "No motion data found",
     "intrusion": "There are no intrusion alerts to review",
     "loitering": "There are no loitering alerts to review",
+    "abandoned": "There are no abandoned bag alerts to review",
     "allAlerts": "There are no security alerts to review"
   },
   "alertSubTabs": {
     "all": "Object Alerts",
     "alert": "Object Alerts",
     "intrusion": "Intrusion",
-    "loitering": "Loitering"
+    "loitering": "Loitering",
+    "abandoned": "Abandoned"
   },
   "timeline": "Timeline",
   "timeline.aria": "Select timeline",
