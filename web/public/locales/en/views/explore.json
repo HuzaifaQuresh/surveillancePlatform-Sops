@@ -51,6 +51,7 @@
       "entered_zone": "{{label}} entered {{zones}}",
       "loitering": "{{label}} loitering in {{zones}}",
       "intrusion": "{{label}} intrusion in {{zones}}",
+      "abandoned": "{{label}} abandoned in {{zones}}",
       "left_zone": "{{label}} left {{zones}}",
       "active": "{{label}} became active",
       "stationary": "{{label}} became stationary",

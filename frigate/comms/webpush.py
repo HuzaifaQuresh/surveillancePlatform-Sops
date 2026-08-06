@@ -335,7 +335,7 @@ class WebPushClient(Communicator):
 
         severity = payload["after"]["severity"]
         # Dedicated security severities must notify — not only generic alerts.
-        if severity not in ("alert", "loitering", "intrusion"):
+        if severity not in ("alert", "loitering", "intrusion", "abandoned"):
             return
 
         camera: str = payload["after"]["camera"]
@@ -428,6 +428,13 @@ class WebPushClient(Communicator):
             elif severity == "intrusion":
                 title = f"Intrusion: {objects_label} in {zones_label}"
                 message = f"Intrusion detected on {camera_name}"
+            elif severity == "abandoned":
+                alone = metadata.get("alone_seconds")
+                alone_txt = f" ({alone}s)" if alone is not None else ""
+                title = f"Abandoned bag{alone_txt}: {objects_label} in {zones_label}"
+                message = f"Unattended baggage on {camera_name}"
+                if metadata.get("reason_codes"):
+                    message = f"{message} · {', '.join(metadata['reason_codes'])}"
             else:
                 title = f"{objects_label}{' was' if state == 'end' else ''} detected in {zones_label}"
                 message = f"Detected on {camera_name}"
@@ -443,6 +450,8 @@ class WebPushClient(Communicator):
                 direct_url = f"/loitering?id={reviewId}"
             elif severity == "intrusion":
                 direct_url = f"/intrusion?id={reviewId}"
+            elif severity == "abandoned":
+                direct_url = f"/abandoned?id={reviewId}"
             else:
                 direct_url = f"/review?id={reviewId}"
         else:
@@ -451,10 +460,10 @@ class WebPushClient(Communicator):
 
         logger.debug(f"Sending push notification for {camera}, review ID {reviewId}")
 
-        # Multi-level urgency: critical loitering/intrusion get highest priority
+        # Multi-level urgency: critical loitering/intrusion/abandoned get highest priority
         metadata = payload["after"]["data"].get("metadata") or {}
         alert_level = metadata.get("alert_level")
-        if severity == "intrusion" or alert_level == "critical":
+        if severity in ("intrusion", "abandoned") or alert_level == "critical":
             urgency = "high"
         elif alert_level == "info":
             urgency = "low"

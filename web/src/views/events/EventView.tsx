@@ -115,6 +115,7 @@ export default function EventView({
         significant_motion: -1,
         intrusion: -1,
         loitering: -1,
+        abandoned: -1,
       };
     }
 
@@ -134,6 +135,7 @@ export default function EventView({
         significant_motion: 0,
         intrusion: 0,
         loitering: 0,
+        abandoned: 0,
       };
     }
 
@@ -143,6 +145,7 @@ export default function EventView({
         detection: summary.total_detection ?? 0,
         intrusion: summary.total_intrusion ?? 0,
         loitering: summary.total_loitering ?? 0,
+        abandoned: summary.total_abandoned ?? 0,
         significant_motion: 0,
       };
     } else {
@@ -154,6 +157,8 @@ export default function EventView({
           (summary.total_intrusion ?? 0) - (summary.reviewed_intrusion ?? 0),
         loitering:
           (summary.total_loitering ?? 0) - (summary.reviewed_loitering ?? 0),
+        abandoned:
+          (summary.total_abandoned ?? 0) - (summary.reviewed_abandoned ?? 0),
         significant_motion: 0,
       };
     }
@@ -294,6 +299,7 @@ export default function EventView({
         alert: -1,
         intrusion: -1,
         loitering: -1,
+        abandoned: -1,
       };
     }
 
@@ -307,7 +313,7 @@ export default function EventView({
     }
 
     if (!summary) {
-      return { all: 0, alert: 0, intrusion: 0, loitering: 0 };
+      return { all: 0, alert: 0, intrusion: 0, loitering: 0, abandoned: 0 };
     }
 
     const counts = {
@@ -320,14 +326,18 @@ export default function EventView({
       loitering: showReviewed
         ? (summary.total_loitering ?? 0)
         : (summary.total_loitering ?? 0) - (summary.reviewed_loitering ?? 0),
+      abandoned: showReviewed
+        ? (summary.total_abandoned ?? 0)
+        : (summary.total_abandoned ?? 0) - (summary.reviewed_abandoned ?? 0),
     };
 
     const all =
       counts.alert === -1 ||
       counts.intrusion === -1 ||
-      counts.loitering === -1
+      counts.loitering === -1 ||
+      counts.abandoned === -1
         ? -1
-        : counts.alert + counts.intrusion + counts.loitering;
+        : counts.alert + counts.intrusion + counts.loitering + counts.abandoned;
 
     return { ...counts, all };
   }, [filter, showReviewed, reviewSummary]);
@@ -569,6 +579,25 @@ export default function EventView({
                 {alertSubCounts.loitering > -1 ? (
                   <span className="text-xs opacity-80">
                     ∙ {alertSubCounts.loitering}
+                  </span>
+                ) : (
+                  <ActivityIndicator className="size-3" />
+                )}
+              </div>
+            </ToggleGroupItem>
+            <ToggleGroupItem
+              className={cn(
+                alertSubTabToggle != "abandoned" && "text-muted-foreground",
+              )}
+              value="abandoned"
+              aria-label={t("alertSubTabs.abandoned")}
+            >
+              <div className="flex items-center gap-2">
+                <MdCircle className="size-2 text-severity_abandoned md:mr-1" />
+                <span>{t("alertSubTabs.abandoned")}</span>
+                {alertSubCounts.abandoned > -1 ? (
+                  <span className="text-xs opacity-80">
+                    ∙ {alertSubCounts.abandoned}
                   </span>
                 ) : (
                   <ActivityIndicator className="size-3" />

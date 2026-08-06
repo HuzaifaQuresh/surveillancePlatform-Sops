@@ -32,7 +32,10 @@ services:
       - .:/workspace/frigate:cached
       # Live-mount source so routing/architecture changes apply without image rebuild
       - ./frigate:/opt/frigate/frigate:cached
-      - ./web/dist:/opt/frigate/web:cached
+      # Built UI (npm run build → web-dist-build) so Abandoned tab ships without image rebuild
+      - ./web-dist-build:/opt/frigate/web:cached
+      # Don't mount empty web/dist over the UI baked into the image (causes nginx 403)
+      # - ./web/dist:/opt/frigate/web:cached
       - /etc/localtime:/etc/localtime:ro
       - ./config:/config
       - ./debug:/media/frigate

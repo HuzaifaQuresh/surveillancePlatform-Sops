@@ -44,6 +44,14 @@ export function getLifecycleItemDescription(
           lifecycleItem.data.zones_friendly_names ?? lifecycleItem.data.zones,
         ),
       });
+    case "abandoned":
+      return t("trackingDetails.lifecycleItemDesc.abandoned", {
+        ns: "views/explore",
+        label,
+        zones: formatList(
+          lifecycleItem.data.zones_friendly_names ?? lifecycleItem.data.zones,
+        ),
+      });
     case "left_zone":
       return t("trackingDetails.lifecycleItemDesc.left_zone", {
         ns: "views/explore",

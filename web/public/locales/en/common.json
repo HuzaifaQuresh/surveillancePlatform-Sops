@@ -244,6 +244,7 @@
     "classification": "Classification",
     "intrusion": "Intrusion",
     "loitering": "Loitering",
+    "abandoned": "Abandoned",
     "user": {
       "title": "User",
       "account": "Account",

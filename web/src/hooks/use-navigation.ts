@@ -6,7 +6,7 @@ import { isDesktop } from "react-device-detect";
 import { FaCompactDisc, FaVideo } from "react-icons/fa";
 import { IoSearch } from "react-icons/io5";
 import { LuConstruction } from "react-icons/lu";
-import { MdCategory, MdVideoLibrary, MdSecurity, MdAccessTime } from "react-icons/md";
+import { MdCategory, MdVideoLibrary, MdSecurity, MdAccessTime, MdWork } from "react-icons/md";
 import { TbFaceId } from "react-icons/tb";
 import useSWR from "swr";
 import { useIsAdmin } from "./use-is-admin";
@@ -20,6 +20,7 @@ export const ID_FACE_LIBRARY = 6;
 export const ID_CLASSIFICATION = 7;
 export const ID_INTRUSION = 8;
 export const ID_LOITERING = 9;
+export const ID_ABANDONED = 10;
 
 export default function useNavigation(
   variant: "primary" | "secondary" = "primary",
@@ -59,6 +60,13 @@ export default function useNavigation(
           icon: MdAccessTime,
           title: "menu.loitering",
           url: "/loitering",
+        },
+        {
+          id: ID_ABANDONED,
+          variant,
+          icon: MdWork,
+          title: "menu.abandoned",
+          url: "/abandoned",
         },
         {
           id: ID_EXPLORE,

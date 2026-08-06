@@ -64,10 +64,13 @@ export default function Events({
     } else if (location.pathname === "/loitering") {
       setSeverity("alert", true);
       setAlertSubTab("loitering", true);
+    } else if (location.pathname === "/abandoned") {
+      setSeverity("alert", true);
+      setAlertSubTab("abandoned", true);
     }
   }, [location.pathname, setSeverity, setAlertSubTab]);
 
-  // Legacy routes that used severity=intrusion|loitering directly
+  // Legacy routes that used severity=intrusion|loitering|abandoned directly
   useEffect(() => {
     if (severity === "intrusion") {
       setSeverity("alert", true);
@@ -75,6 +78,9 @@ export default function Events({
     } else if (severity === "loitering") {
       setSeverity("alert", true);
       setAlertSubTab("loitering", true);
+    } else if (severity === "abandoned") {
+      setSeverity("alert", true);
+      setAlertSubTab("abandoned", true);
     }
   }, [severity, setSeverity, setAlertSubTab]);
 
@@ -247,7 +253,12 @@ export default function Events({
   const fetchSeverity = useMemo<ReviewSeverity | undefined>(() => {
     if (severity === "alert") {
       const tab = alertSubTab === "all" ? "alert" : (alertSubTab ?? "alert");
-      if (tab === "loitering" || tab === "intrusion" || tab === "alert") {
+      if (
+        tab === "loitering" ||
+        tab === "intrusion" ||
+        tab === "abandoned" ||
+        tab === "alert"
+      ) {
         return tab;
       }
       return "alert";
@@ -289,6 +300,7 @@ export default function Events({
     const detections: ReviewSegment[] = [];
     const intrusions: ReviewSegment[] = [];
     const loiterings: ReviewSegment[] = [];
+    const abandoneds: ReviewSegment[] = [];
     const motion: ReviewSegment[] = [];
 
     reviews?.forEach((segment) => {
@@ -307,6 +319,9 @@ export default function Events({
         case "loitering":
           loiterings.push(segment);
           break;
+        case "abandoned":
+          abandoneds.push(segment);
+          break;
         default:
           motion.push(segment);
           break;
@@ -319,6 +334,7 @@ export default function Events({
       detection: detections,
       intrusion: intrusions,
       loitering: loiterings,
+      abandoned: abandoneds,
       significant_motion: motion,
     };
   }, [reviews]);
@@ -519,6 +535,10 @@ export default function Events({
                   review.severity == "loitering"
                     ? (item.reviewed_loitering ?? 0) + 1
                     : (item.reviewed_loitering ?? 0),
+                reviewed_abandoned:
+                  review.severity == "abandoned"
+                    ? (item.reviewed_abandoned ?? 0) + 1
+                    : (item.reviewed_abandoned ?? 0),
               },
             };
           },

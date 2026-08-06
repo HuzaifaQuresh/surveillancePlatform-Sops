@@ -7,7 +7,12 @@ from pydantic import BaseModel, Field, PrivateAttr, field_validator, model_valid
 
 from .objects import FilterConfig
 
-__all__ = ["ZoneConfig", "IntrusionConfig", "LoiteringConfig"]
+__all__ = [
+    "ZoneConfig",
+    "IntrusionConfig",
+    "LoiteringConfig",
+    "AbandonedConfig",
+]
 
 logger = logging.getLogger(__name__)
 
@@ -181,6 +186,61 @@ class LoiteringConfig(BaseModel):
         return mode
 
 
+class AbandonedConfig(BaseModel):
+    """Unattended / abandoned baggage detection for a zone (AOD)."""
+
+    enabled: bool = Field(
+        default=False,
+        title="Enable abandoned bag alerts for this zone.",
+    )
+    bag_objects: Union[str, list[str]] = Field(
+        default_factory=lambda: ["suitcase", "handbag", "backpack"],
+        title="Bag / luggage labels that can trigger abandoned alerts.",
+    )
+    person_objects: Union[str, list[str]] = Field(
+        default_factory=lambda: ["person"],
+        title="Person labels used for owner association.",
+    )
+    distance_threshold: int = Field(
+        default=100,
+        ge=10,
+        title="Max person-foot to bag-center distance (px at ~1080p) to count as attended.",
+    )
+    unattended_time: float = Field(
+        default=5.0,
+        ge=0.5,
+        title="Seconds a bag must remain unattended before an abandoned alert.",
+    )
+    cooldown_seconds: int = Field(
+        default=120,
+        ge=0,
+        title="Minimum seconds between abandoned alerts for the same camera+zone+bag id.",
+    )
+    min_bag_score: float = Field(
+        default=0.5,
+        ge=0.0,
+        le=1.0,
+        title="Minimum bag detection confidence required to accept an abandoned alert.",
+    )
+    carry_iou: float = Field(
+        default=0.12,
+        ge=0.0,
+        le=1.0,
+        title="IoU between bag and person boxes that counts as carried.",
+    )
+
+    @field_validator("bag_objects", "person_objects", mode="before")
+    @classmethod
+    def validate_object_lists(cls, v):
+        if v is None:
+            return []
+        if isinstance(v, str):
+            if "," in v:
+                return [p.strip() for p in v.split(",") if p.strip()]
+            return [v] if v.strip() else []
+        return v
+
+
 class ZoneConfig(BaseModel):
     friendly_name: Optional[str] = Field(
         None, title="Zone friendly name used in the Frigate UI."
@@ -218,6 +278,7 @@ class ZoneConfig(BaseModel):
     # Decoupled modules
     intrusion: IntrusionConfig = Field(default_factory=IntrusionConfig)
     loitering: LoiteringConfig = Field(default_factory=LoiteringConfig)
+    abandoned: AbandonedConfig = Field(default_factory=AbandonedConfig)
     _color: Optional[tuple[int, int, int]] = PrivateAttr()
     _contour: np.ndarray = PrivateAttr()
 

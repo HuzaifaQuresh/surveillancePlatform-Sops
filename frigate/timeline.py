@@ -166,6 +166,12 @@ class TimelineProcessor(threading.Thread):
         if newly_confirmed:
             entries.append(_clone("loitering", newly_confirmed))
 
+        prev_abandoned = set(prev_event_data.get("zone_abandoned_confirmed") or [])
+        curr_abandoned = set(event_data.get("zone_abandoned_confirmed") or [])
+        newly_abandoned = sorted(curr_abandoned - prev_abandoned)
+        if newly_abandoned:
+            entries.append(_clone("abandoned", newly_abandoned))
+
         # Intrusion lifecycle (sticky per person ID): enter → intrusion → left.
         # Driven by latch, not current_zones flicker, so rows never spam.
         prev_intrusion = set(prev_event_data.get("zone_intrusion_latched") or [])
