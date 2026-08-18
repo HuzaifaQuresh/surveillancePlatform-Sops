@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { ReviewSegment } from "@/types/review";
 
-const ALERT_DASHBOARD_LEVELS = [3, 4, 5];
+const ALERT_DASHBOARD_LEVELS = [3, 4, 5, 6, 7];
 
 export const useEventSegmentUtils = (
   segmentDuration: number,
@@ -41,6 +41,10 @@ export const useEventSegmentUtils = (
         return 4;
       case "loitering":
         return 5;
+      case "abandoned":
+        return 6;
+      case "theft":
+        return 7;
       default:
         return 0;
     }

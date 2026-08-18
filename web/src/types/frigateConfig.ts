@@ -308,22 +308,37 @@ export interface CameraConfig {
         adaptive_suppress_info_when_busy?: boolean;
         adaptive_cooldown_scale?: number;
       };
-      fire_smoke: {
+      abandoned: {
         enabled: boolean;
-        confirm_time: number;
+        bag_objects?: string[];
+        person_objects?: string[];
+        distance_threshold?: number;
+        unattended_time?: number;
+        cooldown_seconds?: number;
+        min_bag_score?: number;
+        carry_iou?: number;
+      };
+      theft?: {
+        enabled: boolean;
         objects: string[];
-        grace_seconds?: number;
+        assets: string[];
+        association_inertia?: number;
+        association_distance_ratio?: number;
+        carry_confirm_seconds?: number;
+        missing_verify_seconds?: number;
         cooldown_seconds?: number;
         min_score?: number;
         zone_weight?: number;
+        min_risk_score?: number;
         after_hours_boost?: boolean;
         business_hours_start?: number;
         business_hours_end?: number;
-        adaptive_enabled?: boolean;
-        adaptive_busy_threshold?: number;
-        adaptive_lookback_seconds?: number;
-        adaptive_suppress_info_when_busy?: boolean;
-        adaptive_cooldown_scale?: number;
+        exit_zones?: string[];
+        suppress_zones?: string[];
+      };
+      fire_smoke?: {
+        enabled: boolean;
+        classes?: string[];
       };
       color: number[];
       friendly_name?: string;

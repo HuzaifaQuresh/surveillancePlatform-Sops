@@ -1,0 +1,17 @@
+sop_id: "SOP-513"
+title: "Truck Turnaround Time (Gate-In to Gate-Out)"
+category: "lpr"
+severity: "info"
+enabled: false
+module_engine: "lpr"
+parameters:
+  objects:
+    - truck
+  gate_in_zones:
+    - gate_in
+  gate_out_zones:
+    - gate_out
+actions:
+  trigger_alert: true
+  ui_badge_color: "#06B6D4"
+  widen_bbox: false

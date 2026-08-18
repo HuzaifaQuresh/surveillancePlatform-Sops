@@ -10,38 +10,50 @@ services:
       - "8555:8555/udp"
       - "1984:1984"
     shm_size: "256mb"
+
     group_add:
       - "109" # render
       - "110" # render
       - "44" # video
       - "46" # plugdev
+
     ## Uncomment this block for nvidia gpu support
     # deploy:
-    #       resources:
-    #           reservations:
-    #               devices:
-    #                   - driver: nvidia
-    #                     count: 1
-    #                     capabilities: [gpu]
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
     environment:
       YOLO_MODELS: ""
       # devices:
-      # - /dev/bus/usb:/dev/bus/usb # Uncomment for Google Coral USB
-      # - /dev/dri:/dev/dri # for intel hwaccel, needs to be updated for your hardware
+      #   - /dev/bus/usb:/dev/bus/usb # Uncomment for Google Coral USB
+      #   - /dev/dri:/dev/dri # for intel hwaccel
+
     volumes:
       - .:/workspace/frigate:cached
+
       # Live-mount source so routing/architecture changes apply without image rebuild
       - ./frigate:/opt/frigate/frigate:cached
+
+      # Built UI for SOP/Abandoned tab
+      - ./web-dist-build:/opt/frigate/web:cached
+
+      # Don't mount empty web/dist over the UI baked into the image
       # - ./web/dist:/opt/frigate/web:cached
+
       - /etc/localtime:/etc/localtime:ro
       - ./config:/config
       - ./debug:/media/frigate
-      # Mount the real Frigate run script over the fake devcontainer one
+
+      # Mount the real Frigate run script
       - ./docker/main/rootfs/etc/s6-overlay/s6-rc.d/frigate/run:/etc/s6-overlay/s6-rc.d/frigate/run
-    # - /dev/bus/usb:/dev/bus/usb # Uncomment for Google Coral USB
+
   mqtt:
     container_name: mqtt
     image: eclipse-mosquitto:2.0
-    command: mosquitto -c /mosquitto-no-auth.conf # enable no-auth mode
+    command: mosquitto -c /mosquitto-no-auth.conf
     ports:
       - "1884:1883"

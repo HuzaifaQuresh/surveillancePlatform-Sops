@@ -178,6 +178,12 @@ export function EventSegment({
     5: reviewed
       ? "from-severity_loitering-dimmed/50 to-severity_loitering/50"
       : "from-severity_loitering-dimmed to-severity_loitering",
+    6: reviewed
+      ? "from-severity_abandoned-dimmed/50 to-severity_abandoned/50"
+      : "from-severity_abandoned-dimmed to-severity_abandoned",
+    7: reviewed
+      ? "from-severity_theft-dimmed/50 to-severity_theft/50"
+      : "from-severity_theft-dimmed to-severity_theft",
   };
 
   const segmentClick = useCallback(() => {

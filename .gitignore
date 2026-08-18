@@ -7,6 +7,8 @@ debug
 !.vscode/launch.json
 config/*
 !config/*.example
+!config/sops/
+!config/sops/**
 models
 *.mp4
 *.db
@@ -14,9 +16,14 @@ models
 frigate/version.py
 web/build
 web/node_modules
+web-dist-build
 web/coverage
 web/.env
 core
 !/web/**/*.ts
 .idea/*
 .ipynb_checkpoints
+AOD/**/*.pt
+AOD/yolov8s.pt
+AOD/deep_sort.zip
+AOD/img.png

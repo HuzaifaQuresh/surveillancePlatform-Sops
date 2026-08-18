@@ -1,0 +1,19 @@
+sop_id: "SOP-001"
+title: "Protected Asset Theft Detection"
+category: "theft"
+severity: "critical"
+enabled: false
+module_engine: "theft"
+parameters:
+  assets:
+    - laptop
+    - backpack
+    - handbag
+    - suitcase
+  association_inertia: 5
+  carry_confirm_seconds: 2
+  missing_verify_seconds: 5
+actions:
+  trigger_alert: true
+  ui_badge_color: "#DC2626"
+  widen_bbox: true

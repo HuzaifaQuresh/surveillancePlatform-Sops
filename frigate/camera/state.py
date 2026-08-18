@@ -152,6 +152,28 @@ class CameraState:
                     )
                     else obj["label"]
                 )
+                
+                # Check if theft is confirmed for this object
+                is_theft_confirmed = bool(obj.get("theft_confirmed"))
+                if is_theft_confirmed:
+                    thickness = 6
+                    color = (0, 255, 255)  # Bright yellow in BGR
+                    text = f"THEFT CONFIRMED: {text}"
+                else:
+                    # Check if it is a configured theft asset
+                    is_asset = False
+                    for zone in (self.camera_config.zones or {}).values():
+                        theft_cfg = getattr(zone, "theft", None)
+                        if theft_cfg and theft_cfg.enabled and theft_cfg.assets:
+                            assets = theft_cfg.assets
+                            if isinstance(assets, str):
+                                assets = [assets]
+                            if obj["label"] in assets:
+                                is_asset = True
+                                break
+                    if is_asset:
+                        text = f"asset: {text}"
+
                 draw_box_with_label(
                     frame_copy,
                     box[0],
@@ -196,15 +218,26 @@ class CameraState:
                 )
 
         if draw_options.get("zones"):
+            has_confirmed_theft = any(
+                bool(obj.get("theft_confirmed")) for obj in tracked_objects.values()
+            )
             for name, zone in self.camera_config.zones.items():
-                thickness = (
-                    8
-                    if any(
-                        name in obj["current_zones"] for obj in tracked_objects.values()
+                theft_cfg = getattr(zone, "theft", None)
+                is_theft_zone = theft_cfg and theft_cfg.enabled
+                if is_theft_zone and has_confirmed_theft:
+                    color = (0, 255, 255)  # Yellow in BGR
+                    thickness = 14
+                else:
+                    color = zone.color
+                    thickness = (
+                        8
+                        if any(
+                            name in obj["current_zones"]
+                            for obj in tracked_objects.values()
+                        )
+                        else 2
                     )
-                    else 2
-                )
-                cv2.drawContours(frame_copy, [zone.contour], -1, zone.color, thickness)
+                cv2.drawContours(frame_copy, [zone.contour], -1, color, thickness)
 
         if draw_options.get("motion_boxes"):
             for m_box in motion_boxes:

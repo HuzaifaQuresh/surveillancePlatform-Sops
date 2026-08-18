@@ -1,0 +1,16 @@
+sop_id: "SOP-269"
+title: "Perimeter Intrusion Detection"
+category: "intrusion"
+severity: "critical"
+enabled: true
+module_engine: "intrusion"
+parameters:
+  objects:
+    - person
+    - car
+    - truck
+  inertia_frames: 3
+actions:
+  trigger_alert: true
+  ui_badge_color: "#DC2626"
+  widen_bbox: true

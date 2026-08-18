@@ -114,6 +114,14 @@ module.exports = {
           DEFAULT: "hsl(var(--severity_loitering))",
           dimmed: "hsl(var(--severity_loitering_dimmed))",
         },
+        severity_abandoned: {
+          DEFAULT: "hsl(var(--severity_abandoned))",
+          dimmed: "hsl(var(--severity_abandoned_dimmed))",
+        },
+        severity_theft: {
+          DEFAULT: "hsl(var(--severity_theft))",
+          dimmed: "hsl(var(--severity_theft_dimmed))",
+        },
         motion_review: {
           DEFAULT: "hsl(var(--motion_review))",
           dimmed: "hsl(var(--motion_review_dimmed))",

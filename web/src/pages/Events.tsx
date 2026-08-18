@@ -33,6 +33,8 @@ import { useLocation, useNavigate } from "react-router-dom";
  *   /review     → object alerts only
  *   /intrusion  → intrusion only
  *   /loitering  → loitering only
+ *   /abandoned  → abandoned only
+ *   /theft      → theft only
  *
  * Dedicated routes lock their severity so tabs never mix or swap lanes.
  */
@@ -57,6 +59,12 @@ export default function Events({
     if (location.pathname === "/loitering") {
       return "loitering";
     }
+    if (location.pathname === "/abandoned") {
+      return "abandoned";
+    }
+    if (location.pathname === "/theft") {
+      return "theft";
+    }
     if (location.pathname === "/review") {
       return null; // allow detection / motion via query on /review
     }
@@ -68,7 +76,7 @@ export default function Events({
     defaultSeverity,
   );
 
-  // Dedicated intrusion/loitering routes own their severity — never nest under alert.
+  // Dedicated behavior routes own their severity — never nest under alert.
   useEffect(() => {
     if (!routeSeverity) {
       return;
@@ -78,7 +86,7 @@ export default function Events({
     }
   }, [routeSeverity, severity, setSeverity]);
 
-  // Legacy deep-links only: /review?severity=intrusion|loitering → dedicated routes
+  // Legacy deep-links only: /review?severity=intrusion|loitering|abandoned|theft → dedicated routes
   useEffect(() => {
     if (location.pathname !== "/review") {
       return;
@@ -88,6 +96,10 @@ export default function Events({
       navigate("/intrusion", { replace: true });
     } else if (q === "loitering") {
       navigate("/loitering", { replace: true });
+    } else if (q === "abandoned") {
+      navigate("/abandoned", { replace: true });
+    } else if (q === "theft") {
+      navigate("/theft", { replace: true });
     }
   }, [location.pathname, location.search, navigate]);
 
@@ -132,6 +144,14 @@ export default function Events({
             navigate(`/loitering?id=${reviewId}`, { replace: true });
             return;
           }
+          if (segSeverity === "abandoned" && location.pathname !== "/abandoned") {
+            navigate(`/abandoned?id=${reviewId}`, { replace: true });
+            return;
+          }
+          if (segSeverity === "theft" && location.pathname !== "/theft") {
+            navigate(`/theft?id=${reviewId}`, { replace: true });
+            return;
+          }
 
           setReviewFilter({
             after: getBeginningOfDayTimestamp(date),
@@ -142,9 +162,12 @@ export default function Events({
               camera: resp.data.camera,
               startTime,
               severity: segSeverity,
-              // Intrusion / loitering open Detail story (not generic timeline).
+              // Intrusion / loitering / abandoned / theft open Detail story (not generic timeline).
               timelineType:
-                segSeverity === "intrusion" || segSeverity === "loitering"
+                segSeverity === "intrusion" ||
+                segSeverity === "loitering" ||
+                segSeverity === "abandoned" ||
+                segSeverity === "theft"
                   ? "detail"
                   : notificationTab,
             },
@@ -291,6 +314,8 @@ export default function Events({
     const detections: ReviewSegment[] = [];
     const intrusions: ReviewSegment[] = [];
     const loiterings: ReviewSegment[] = [];
+    const abandoneds: ReviewSegment[] = [];
+    const thefts: ReviewSegment[] = [];
     const motion: ReviewSegment[] = [];
 
     reviews.forEach((segment) => {
@@ -314,6 +339,12 @@ export default function Events({
         case "loitering":
           loiterings.push(segment);
           break;
+        case "abandoned":
+          abandoneds.push(segment);
+          break;
+        case "theft":
+          thefts.push(segment);
+          break;
         default:
           motion.push(segment);
           break;
@@ -326,6 +357,8 @@ export default function Events({
       detection: detections,
       intrusion: intrusions,
       loitering: loiterings,
+      abandoned: abandoneds,
+      theft: thefts,
       significant_motion: motion,
     };
   }, [reviews, activeSeverity]);
@@ -513,6 +546,14 @@ export default function Events({
                   review.severity == "loitering"
                     ? (item.reviewed_loitering ?? 0) + 1
                     : (item.reviewed_loitering ?? 0),
+                reviewed_abandoned:
+                  review.severity == "abandoned"
+                    ? (item.reviewed_abandoned ?? 0) + 1
+                    : (item.reviewed_abandoned ?? 0),
+                reviewed_theft:
+                  review.severity == "theft"
+                    ? (item.reviewed_theft ?? 0) + 1
+                    : (item.reviewed_theft ?? 0),
               },
             };
           },
@@ -547,7 +588,7 @@ export default function Events({
 
     // previews will not update after item is selected
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [recording, reviews]);
+  }, [recording, reviews, config, reviewFilter]);
 
   if (!timezone) {
     return <ActivityIndicator />;

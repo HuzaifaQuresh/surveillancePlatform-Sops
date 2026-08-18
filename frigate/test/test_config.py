@@ -1531,6 +1531,45 @@ class TestConfig(unittest.TestCase):
 
         self.assertRaises(ValueError, lambda: FrigateConfig(**config))
 
+    def test_theft_dynamic_assets_filtering(self):
+        config = {
+            "mqtt": {"host": "mqtt"},
+            "cameras": {
+                "back": {
+                    "ffmpeg": {
+                        "inputs": [
+                            {"path": "rtsp://10.0.0.1:554/video", "roles": ["detect"]}
+                        ]
+                    },
+                    "detect": {
+                        "height": 1080,
+                        "width": 1920,
+                        "fps": 5,
+                    },
+                    "objects": {
+                        "track": ["person", "laptop", "backpack", "handbag", "dog"]
+                    },
+                    "zones": {
+                        "theft_zone": {
+                            "coordinates": "0,0,0,0",
+                            "theft": {
+                                "enabled": True,
+                                "assets": ["laptop"]
+                            }
+                        }
+                    }
+                }
+            },
+        }
+
+        frigate_config = FrigateConfig(**config)
+        track_list = frigate_config.cameras["back"].objects.track
+        assert "person" in track_list
+        assert "laptop" in track_list
+        assert "dog" not in track_list
+        assert "backpack" not in track_list
+        assert "handbag" not in track_list
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -43,6 +43,9 @@ type ObjectData = {
   currentZones: string[];
   currentBox?: number[];
   currentAttributeBox?: number[];
+  isAsset?: boolean;
+  isTheftConfirmed?: boolean;
+  widenBbox?: boolean;
 };
 
 export default function ObjectTrackOverlay({
@@ -56,7 +59,7 @@ export default function ObjectTrackOverlay({
 }: ObjectTrackOverlayProps) {
   const { t } = useTranslation("views/events");
   const { data: config } = useSWR<FrigateConfig>("config");
-  const { annotationOffset, selectedObjectIds, highlightZones } =
+  const { annotationOffset, selectedObjectIds, highlightZones, widenOverlay } =
     useDetailStream();
 
   const effectiveCurrentTime = currentTime - annotationOffset / 1000;
@@ -287,6 +290,35 @@ export default function ObjectTrackOverlay({
         const currentBox = nearbyTimelineEvent?.data?.box;
         const currentAttributeBox = nearbyTimelineEvent?.data?.attribute_box;
 
+        // Check if this label is configured as a theft asset in any of the camera's zones
+        let isAsset = false;
+        if (config && camera) {
+          const cameraConfig = config.cameras[camera];
+          if (cameraConfig && cameraConfig.zones) {
+            for (const zone of Object.values(cameraConfig.zones)) {
+              if (zone.theft?.enabled && zone.theft.assets) {
+                if (zone.theft.assets.includes(label)) {
+                  isAsset = true;
+                  break;
+                }
+              }
+            }
+          }
+        }
+
+        // Check if theft is confirmed for this object/event
+        const isTheftConfirmed =
+          (eventData as unknown as { severity?: string })?.severity === "theft" ||
+          eventData?.data?.severity === "theft" ||
+          Boolean((eventData?.data as Record<string, unknown> | undefined)?.verified) ||
+          (timelineData &&
+            timelineData.some(
+              (t) =>
+                ((t.class_type as string) === "theft" ||
+                  t.class_type === LifecycleClassType.THEFT) &&
+                t.timestamp <= effectiveCurrentTime + TOLERANCE,
+            ));
+
         return {
           objectId,
           label,
@@ -295,6 +327,13 @@ export default function ObjectTrackOverlay({
           currentZones,
           currentBox,
           currentAttributeBox,
+          isAsset,
+          isTheftConfirmed,
+          widenBbox:
+            Boolean(
+              (eventData?.data as Record<string, unknown> | undefined)
+                ?.widen_bbox,
+            ) || widenOverlay,
         };
       })
       .filter((obj: ObjectData) => obj.pathPoints.length > 0); // Only include objects with path data
@@ -308,7 +347,14 @@ export default function ObjectTrackOverlay({
     config,
     camera,
     annotationOffset,
+    widenOverlay,
   ]);
+
+  // Check if any visible object has a confirmed theft verdict
+  const hasConfirmedTheftInScene = useMemo(
+    () => objectsData.some((obj) => obj.isTheftConfirmed),
+    [objectsData],
+  );
 
   // Collect all zones across all objects + always-on highlight zones
   // (e.g. active loitering review zone on recorded playback).
@@ -385,14 +431,36 @@ export default function ObjectTrackOverlay({
         }, [])
         .join(",");
 
+      const isTheftZone =
+        config?.cameras?.[camera]?.zones?.[zone.name]?.theft?.enabled ?? false;
+
+      // Only widen the zone polygon if theft is CONFIRMED in the scene
+      const shouldWidenZone =
+        (isTheftZone && hasConfirmedTheftInScene) || widenOverlay;
+
       return {
         key: zone.name,
         points,
-        fill: `rgba(${zone.color.replace("rgb(", "").replace(")", "")}, 0.3)`,
-        stroke: zone.color,
+        fill: shouldWidenZone
+          ? "rgba(255, 255, 0, 0.35)"
+          : `rgba(${zone.color.replace("rgb(", "").replace(")", "")}, 0.3)`,
+        stroke: shouldWidenZone ? "rgb(255, 255, 0)" : zone.color,
+        strokeWidth: shouldWidenZone
+          ? Math.round(zoneStroke * 2.5)
+          : zoneStroke,
+        shouldWidenZone,
       };
     });
-  }, [allZones, videoWidth, videoHeight]);
+  }, [
+    allZones,
+    videoWidth,
+    videoHeight,
+    config,
+    camera,
+    zoneStroke,
+    hasConfirmedTheftInScene,
+    widenOverlay,
+  ]);
 
   if ((objectsData.length === 0 && highlightZones.length === 0) || !config) {
     return null;
@@ -414,8 +482,8 @@ export default function ObjectTrackOverlay({
           points={zone.points}
           fill={zone.fill}
           stroke={zone.stroke}
-          strokeWidth={zoneStroke}
-          opacity="0.7"
+          strokeWidth={zone.strokeWidth}
+          opacity={zone.shouldWidenZone ? "0.95" : "0.7"}
         />
       ))}
 
@@ -427,14 +495,19 @@ export default function ObjectTrackOverlay({
           lifecycle_item: point.lifecycle_item,
         }));
 
+        const isWidenBbox =
+          objData.isTheftConfirmed || Boolean(objData.widenBbox);
+
         return (
           <g key={objData.objectId}>
             {absolutePositions.length > 1 && (
               <path
                 d={generateStraightPath(absolutePositions)}
                 fill="none"
-                stroke={objData.color}
-                strokeWidth={pathStroke}
+                stroke={isWidenBbox ? "rgb(255, 255, 0)" : objData.color}
+                strokeWidth={
+                  isWidenBbox ? Math.round(pathStroke * 1.8) : pathStroke
+                }
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
@@ -446,9 +519,13 @@ export default function ObjectTrackOverlay({
                   <circle
                     cx={pos.x}
                     cy={pos.y}
-                    r={pointRadius}
+                    r={
+                      isWidenBbox
+                        ? Math.round(pointRadius * 1.5)
+                        : pointRadius
+                    }
                     fill={getPointColor(
-                      objData.color,
+                      isWidenBbox ? "rgb(255, 255, 0)" : objData.color,
                       pos.lifecycle_item?.class_type,
                     )}
                     stroke="white"
@@ -480,9 +557,11 @@ export default function ObjectTrackOverlay({
                   width={objData.currentBox[2] * videoWidth}
                   height={objData.currentBox[3] * videoHeight}
                   fill="none"
-                  stroke={objData.color}
-                  strokeWidth={boxStroke}
-                  opacity="0.9"
+                  stroke={isWidenBbox ? "rgb(255, 255, 0)" : objData.color}
+                  strokeWidth={
+                    isWidenBbox ? Math.round(boxStroke * 2.5) : boxStroke
+                  }
+                  opacity="0.95"
                 />
                 <circle
                   cx={
@@ -493,12 +572,41 @@ export default function ObjectTrackOverlay({
                     (objData.currentBox[1] + objData.currentBox[3]) *
                     videoHeight
                   }
-                  r={highlightRadius}
+                  r={
+                    isWidenBbox
+                      ? Math.round(highlightRadius * 2)
+                      : highlightRadius
+                  }
                   fill="rgb(255, 255, 0)" // yellow highlight
-                  stroke={objData.color}
-                  strokeWidth={boxStroke}
+                  stroke={isWidenBbox ? "rgb(255, 255, 0)" : objData.color}
+                  strokeWidth={
+                    isWidenBbox ? Math.round(boxStroke * 2) : boxStroke
+                  }
                   opacity="1"
                 />
+                <text
+                  x={objData.currentBox[0] * videoWidth}
+                  y={objData.currentBox[1] * videoHeight - 5}
+                  fill={isWidenBbox ? "rgb(255, 255, 0)" : objData.color}
+                  fontSize={Math.max(
+                    13,
+                    Math.round(
+                      (isWidenBbox ? 16 : 14) * (videoWidth / 1280),
+                    ),
+                  )}
+                  fontWeight="bold"
+                  style={{
+                    paintOrder: "stroke",
+                    stroke: "black",
+                    strokeWidth: "3px",
+                  }}
+                >
+                  {isWidenBbox
+                    ? `🚨 THEFT CONFIRMED: ${objData.label}`
+                    : objData.isAsset
+                      ? `asset: ${objData.label}`
+                      : objData.label}
+                </text>
               </g>
             )}
             {objData.currentAttributeBox && showBoundingBoxes && (

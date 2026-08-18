@@ -1,0 +1,15 @@
+sop_id: "SOP-002"
+title: "Authorized Employees Only in Restricted Zone"
+category: "access_control"
+severity: "critical"
+enabled: false
+module_engine: "face_recognition"
+parameters:
+  objects:
+    - person
+  identity_required: true
+  action_on_unknown: "alert"
+actions:
+  trigger_alert: true
+  ui_badge_color: "#8B5CF6"
+  widen_bbox: true

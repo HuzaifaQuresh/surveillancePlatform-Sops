@@ -9,19 +9,21 @@ export interface ReviewSegment {
   data: ReviewData;
 }
 
-export type ReviewSeverity = "alert" | "detection" | "significant_motion" | "intrusion" | "loitering" | "fire_smoke";
+export type ReviewSeverity = "alert" | "detection" | "significant_motion" | "intrusion" | "loitering" | "abandoned" | "theft";
 
 /**
  * Sub-filters inside the main Alerts dashboard (Review page).
  * "all" is a legacy alias of "alert" kept for URL backward compatibility;
  * every severity is strictly routed to its own tab.
  */
-export type AlertSubTab = "all" | "alert" | "intrusion" | "loitering";
+export type AlertSubTab = "all" | "alert" | "intrusion" | "loitering" | "abandoned" | "theft";
 
 export const ALERT_DASHBOARD_SEVERITIES: ReviewSeverity[] = [
   "alert",
   "intrusion",
   "loitering",
+  "abandoned",
+  "theft",
 ];
 
 export function getAlertDashboardItems(
@@ -37,11 +39,15 @@ export function getAlertDashboardItems(
       return reviewItems.intrusion;
     case "loitering":
       return reviewItems.loitering;
+    case "abandoned":
+      return reviewItems.abandoned;
+    case "theft":
+      return reviewItems.theft;
     case "alert":
     case "all":
     default:
       // Strict routing: the Alerts tab only shows generic object alerts.
-      // Intrusion and loitering segments live exclusively in their own tabs.
+      // Intrusion / loitering / abandoned / theft segments live exclusively in their own tabs.
       return reviewItems.alert;
   }
 }
@@ -73,12 +79,31 @@ export type ReviewData = {
     adaptive_busy?: boolean;
     loitering_object_ids?: string[];
     intrusion_object_ids?: string[];
-    fire_smoke_object_ids?: string[];
+    abandoned_object_ids?: string[];
+    theft_object_ids?: string[];
     primary_object_id?: string;
-    hazard_type?: string;
-    persistence_seconds?: number;
+    person_id?: string;
+    asset_id?: string;
+    asset_label?: string;
+    object?: string;
+    stage?: string;
     enter_time?: number;
     loitering_time?: number;
+    alone_seconds?: number;
+    bag_label?: string;
+    status?: string;
+    sop_id?: string;
+    sop_title?: string;
+    sop_category?: string;
+    sop_severity?: string;
+    ui_badge_color?: string;
+    widen_bbox?: boolean;
+    sops?: Array<{
+      sop_id?: string;
+      title?: string;
+      severity?: string;
+      category?: string;
+    }>;
   };
 };
 
@@ -90,6 +115,8 @@ export type SegmentedReviewData =
       significant_motion: ReviewSegment[];
       intrusion: ReviewSegment[];
       loitering: ReviewSegment[];
+      abandoned: ReviewSegment[];
+      theft: ReviewSegment[];
     }
   | undefined;
 
@@ -108,10 +135,14 @@ export type ReviewSummaryDay = {
   reviewed_detection: number;
   reviewed_intrusion: number;
   reviewed_loitering: number;
+  reviewed_abandoned: number;
+  reviewed_theft: number;
   total_alert: number;
   total_detection: number;
   total_intrusion: number;
   total_loitering: number;
+  total_abandoned: number;
+  total_theft: number;
 };
 
 export type ReviewSummary = {

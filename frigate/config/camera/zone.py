@@ -7,7 +7,14 @@ from pydantic import BaseModel, Field, PrivateAttr, field_validator, model_valid
 
 from .objects import FilterConfig
 
-__all__ = ["ZoneConfig", "IntrusionConfig", "LoiteringConfig"]
+# merged: keep both legacy and new names to preserve API compatibility
+__all__ = [
+    "ZoneConfig",
+    "IntrusionConfig",
+    "LoiteringConfig",
+    "AbandonedConfig",
+    "TheftConfig",
+]
 
 logger = logging.getLogger(__name__)
 
@@ -190,6 +197,162 @@ class LoiteringConfig(BaseModel):
         return mode
 
 
+class AbandonedConfig(BaseModel):
+    """Unattended / abandoned baggage detection for a zone (AOD)."""
+
+    enabled: bool = Field(
+        default=False,
+        title="Enable abandoned bag alerts for this zone.",
+    )
+    bag_objects: Union[str, list[str]] = Field(
+        default_factory=lambda: ["suitcase", "handbag", "backpack"],
+        title="Bag / luggage labels that can trigger abandoned alerts.",
+    )
+    person_objects: Union[str, list[str]] = Field(
+        default_factory=lambda: ["person"],
+        title="Person labels used for owner association.",
+    )
+    distance_threshold: int = Field(
+        default=100,
+        ge=10,
+        title="Max person-foot to bag-center distance (px at ~1080p) to count as attended.",
+    )
+    unattended_time: float = Field(
+        default=5.0,
+        ge=0.5,
+        title="Seconds a bag must remain unattended before an abandoned alert.",
+    )
+    cooldown_seconds: int = Field(
+        default=120,
+        ge=0,
+        title="Minimum seconds between abandoned alerts for the same camera+zone+bag id.",
+    )
+    min_bag_score: float = Field(
+        default=0.5,
+        ge=0.0,
+        le=1.0,
+        title="Minimum bag detection confidence required to accept an abandoned alert.",
+    )
+    carry_iou: float = Field(
+        default=0.12,
+        ge=0.0,
+        le=1.0,
+        title="IoU between bag and person boxes that counts as carried.",
+    )
+
+    @field_validator("bag_objects", "person_objects", mode="before")
+    @classmethod
+    def validate_object_lists(cls, v):
+        if v is None:
+            return []
+        if isinstance(v, str):
+            if "," in v:
+                return [p.strip() for p in v.split(",") if p.strip()]
+            return [v] if v.strip() else []
+        return v
+
+
+class TheftConfig(BaseModel):
+    """Hybrid theft / asset-removal detection for a protected zone."""
+
+    enabled: bool = Field(
+        default=False,
+        title="Enable theft / asset-removal detection for this zone.",
+    )
+    objects: Union[str, list[str]] = Field(
+        default_factory=lambda: ["person"],
+        title="Actor labels that can steal (usually person).",
+    )
+    assets: Union[str, list[str]] = Field(
+        default_factory=list,
+        title="Protected object labels that may be stolen.",
+    )
+    exit_zones: list[str] = Field(
+        default_factory=list,
+        title="Zone names that count as exit / removal destinations.",
+    )
+    association_inertia: int = Field(
+        default=5,
+        ge=1,
+        title="Consecutive frames person must stay near asset to associate.",
+    )
+    association_distance_ratio: float = Field(
+        default=0.18,
+        ge=0.02,
+        le=1.0,
+        title="Max person–asset center distance as a fraction of frame diagonal.",
+    )
+    carry_confirm_seconds: float = Field(
+        default=2.0,
+        ge=0.0,
+        title="Seconds of correlated person+asset motion required to confirm carry.",
+    )
+    missing_verify_seconds: float = Field(
+        default=5.0,
+        ge=0.0,
+        title="Seconds the asset must stay missing from the home zone before alert.",
+    )
+    cooldown_seconds: int = Field(
+        default=120,
+        ge=0,
+        title="Minimum seconds between theft alerts for the same camera+zone+asset.",
+    )
+    min_score: float = Field(
+        default=0.5,
+        ge=0.0,
+        le=1.0,
+        title="Minimum detection confidence for person and asset.",
+    )
+    zone_weight: float = Field(
+        default=0.4,
+        ge=0.0,
+        le=1.0,
+        title="Risk contribution for this zone's criticality.",
+    )
+    min_risk_score: float = Field(
+        default=0.55,
+        ge=0.0,
+        le=1.0,
+        title="Minimum risk score required to accept a theft alert.",
+    )
+    after_hours_boost: bool = Field(
+        default=True,
+        title="Increase risk score outside business hours.",
+    )
+    business_hours_start: int = Field(default=8, ge=0, le=23)
+    business_hours_end: int = Field(default=18, ge=0, le=23)
+    suppress_zones: list[str] = Field(
+        default_factory=list,
+        title="If person is in any of these zones while carrying, suppress theft.",
+    )
+
+    @field_validator("objects", "assets", mode="before")
+    @classmethod
+    def validate_label_lists(cls, v):
+        if v is None:
+            return []
+        if isinstance(v, str):
+            if "," not in v:
+                return [v] if v.strip() else []
+            return [p.strip() for p in v.split(",") if p.strip()]
+        if isinstance(v, list):
+            return [str(x).strip() for x in v if str(x).strip()]
+        return []
+
+    @field_validator("exit_zones", "suppress_zones", mode="before")
+    @classmethod
+    def validate_zone_lists(cls, v):
+        if v is None:
+            return []
+        if isinstance(v, str):
+            if not v.strip():
+                return []
+            return [p.strip() for p in v.split(",") if p.strip()]
+        if isinstance(v, list):
+            return [str(x).strip() for x in v if str(x).strip()]
+        return []
+
+
 class ZoneConfig(BaseModel):
     friendly_name: Optional[str] = Field(
         None, title="Zone friendly name used in the Frigate UI."
@@ -227,6 +390,8 @@ class ZoneConfig(BaseModel):
     # Decoupled modules
     intrusion: IntrusionConfig = Field(default_factory=IntrusionConfig)
     loitering: LoiteringConfig = Field(default_factory=LoiteringConfig)
+    abandoned: AbandonedConfig = Field(default_factory=AbandonedConfig)
+    theft: TheftConfig = Field(default_factory=TheftConfig)
     _color: Optional[tuple[int, int, int]] = PrivateAttr()
     _contour: np.ndarray = PrivateAttr()
 

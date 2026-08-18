@@ -4,6 +4,7 @@
     "authentication": "Authentication Settings - SMS-Surveillance",
     "cameraManagement": "Manage Cameras - SMS-Surveillance",
     "cameraReview": "Camera Review Settings - SMS-Surveillance",
+    "sops": "SOP Settings - SMS-Surveillance",
     "enrichments": "Enrichments Settings - SMS-Surveillance",
     "masksAndZones": "Mask and Zone Editor - SMS-Surveillance",
     "motionTuner": "Motion Tuner - SMS-Surveillance",
@@ -14,6 +15,7 @@
   },
   "menu": {
     "ui": "UI",
+    "sops": "SOPs",
     "enrichments": "Enrichments",
     "cameraManagement": "Management",
     "cameraReview": "Review",

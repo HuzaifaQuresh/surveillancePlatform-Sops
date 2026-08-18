@@ -617,6 +617,20 @@ class TrackedObject:
             thickness = 2
             color = self.colormap.get(self.obj_data["label"], (255, 255, 255))
 
+            # Check if it is a configured theft asset
+            label = self.obj_data["label"]
+            is_asset = False
+            for zone in (self.camera_config.zones or {}).values():
+                theft_cfg = getattr(zone, "theft", None)
+                if theft_cfg and theft_cfg.enabled and theft_cfg.assets:
+                    assets = theft_cfg.assets
+                    if isinstance(assets, str):
+                        assets = [assets]
+                    if label in assets:
+                        is_asset = True
+                        break
+            display_label = f"asset: {label}" if is_asset else label
+
             # draw the bounding boxes on the frame
             box = self.thumbnail_data["box"]
             draw_box_with_label(
@@ -625,7 +639,7 @@ class TrackedObject:
                 box[1],
                 box[2],
                 box[3],
-                self.obj_data["label"],
+                display_label,
                 f"{int(self.thumbnail_data['score'] * 100)}% {int(self.thumbnail_data['area'])}"
                 + (
                     f" {self.thumbnail_data['current_estimated_speed']:.1f}"

@@ -100,7 +100,10 @@ export default function PreviewThumbnailPlayer({
   const playbackEndTime = useMemo(() => {
     const MAX_HOVER_WINDOW = 120; // seconds
     const MIN_HOVER_WINDOW =
-      review.severity === "intrusion" || review.severity === "loitering"
+      review.severity === "intrusion" ||
+      review.severity === "loitering" ||
+      review.severity === "abandoned" ||
+      review.severity === "theft"
         ? 20
         : 0;
     const rawEnd = review.end_time ?? timeRange.before;
@@ -196,7 +199,11 @@ export default function PreviewThumbnailPlayer({
               ? "intrusion"
               : review.severity === "loitering"
                 ? "loitering"
-                : "review";
+                : review.severity === "abandoned"
+                  ? "abandoned"
+                  : review.severity === "theft"
+                    ? "theft"
+                    : "review";
           window.open(`${baseUrl}${lane}?id=${review.id}`, "_blank")?.focus();
         }
       }}
@@ -275,13 +282,49 @@ export default function PreviewThumbnailPlayer({
             </span>
           </div>
         )}
+        {!playingBack && review.severity === "abandoned" && (
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between bg-red-700/90 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+            <span>Abandoned</span>
+            <span className="truncate pl-2 normal-case">
+              {review.data.zones?.[0] ||
+                review.data.metadata?.zone ||
+                review.camera}
+              {review.data.metadata?.alone_seconds != null
+                ? ` · ${Math.round(review.data.metadata.alone_seconds)}s`
+                : ""}
+            </span>
+          </div>
+        )}
+        {!playingBack && review.severity === "theft" && (
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center justify-between bg-emerald-700/90 px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
+            <span>
+              Theft
+              {review.data.metadata?.alert_level
+                ? ` · ${review.data.metadata.alert_level}`
+                : ""}
+            </span>
+            <span className="truncate pl-2 normal-case">
+              {review.data.zones?.[0] ||
+                review.data.metadata?.zone ||
+                review.camera}
+              {review.data.metadata?.risk_score != null
+                ? ` · Risk: ${Math.round(review.data.metadata.risk_score * 100)}%`
+                : ""}
+              {review.data.metadata?.sop_id
+                ? ` · ${review.data.metadata.sop_id}`
+                : ""}
+            </span>
+          </div>
+        )}
         {!playingBack && (
           <div
             className={cn(
               "rounded-t-l pointer-events-none absolute inset-x-0 top-0 h-[30%] w-full bg-gradient-to-b from-black/60 to-transparent",
               !isSafari && "z-10",
               (review.severity === "loitering" ||
-                review.severity === "intrusion") &&
+                review.severity === "intrusion" ||
+                review.severity === "abandoned" ||
+                review.severity === "theft") &&
                 "opacity-40",
             )}
           />
@@ -303,7 +346,9 @@ export default function PreviewThumbnailPlayer({
                   {(review.severity == "alert" ||
                     review.severity == "detection" ||
                     review.severity == "loitering" ||
-                    review.severity == "intrusion") && (
+                    review.severity == "intrusion" ||
+                    review.severity == "abandoned" ||
+                    review.severity == "theft") && (
                     <>
                       <Chip
                         className={cn(
@@ -311,7 +356,7 @@ export default function PreviewThumbnailPlayer({
                           playingBack && "hidden",
                           review.has_been_reviewed
                             ? "bg-green-600 from-green-600 to-green-700"
-                            : review.severity === "loitering"
+                            : review.severity === "loitering" || review.severity === "theft"
                               ? review.data.metadata?.alert_level === "critical"
                                 ? "bg-red-700 from-red-600 to-red-800"
                                 : review.data.metadata?.alert_level === "elevated"
@@ -319,7 +364,9 @@ export default function PreviewThumbnailPlayer({
                                   : "bg-sky-600 from-sky-500 to-sky-700"
                               : review.severity === "intrusion"
                                 ? "bg-rose-700 from-rose-600 to-rose-800"
-                                : "bg-gray-500 from-gray-400 to-gray-500",
+                                : review.severity === "abandoned"
+                                  ? "bg-red-700 from-red-600 to-red-800"
+                                  : "bg-gray-500 from-gray-400 to-gray-500",
                         )}
                         onClick={() => onClick(review, false, true)}
                       >
@@ -369,13 +416,15 @@ export default function PreviewThumbnailPlayer({
                     {(review.severity == "alert" ||
                       review.severity == "detection" ||
                       review.severity == "loitering" ||
-                      review.severity == "intrusion") && (
+                      review.severity == "intrusion" ||
+                      review.severity == "abandoned" ||
+                      review.severity == "theft") && (
                       <>
                         <Chip
                           className={`flex items-start justify-between space-x-1 ${playingBack ? "hidden" : ""} z-0 bg-gray-500 bg-gradient-to-br from-gray-400 to-gray-500`}
                           onClick={() => onClick(review, false, true)}
                         >
-                          {review.data.metadata.potential_threat_level == 1 ? (
+                          {review.data.metadata?.potential_threat_level == 1 ? (
                             <MdOutlinePersonSearch className="size-3" />
                           ) : (
                             <FaExclamationTriangle className="size-3" />
@@ -402,8 +451,19 @@ export default function PreviewThumbnailPlayer({
                       .filter(Boolean)
                       .join(" · ");
                   }
+                  if (review.severity === "theft") {
+                    const level = review.data.metadata?.alert_level ?? "elevated";
+                    const asset = review.data.metadata?.asset_label ?? "asset";
+                    const reasons = review.data.metadata?.reason_codes?.join(", ");
+                    return [
+                      `Theft [${level}] · ${asset}`,
+                      reasons || null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ");
+                  }
                   const threatLevel =
-                    review.data.metadata.potential_threat_level ?? 0;
+                    review.data.metadata?.potential_threat_level ?? 0;
                   switch (threatLevel) {
                     case ThreatLevel.NEEDS_REVIEW:
                       return t("needsReview", { ns: "views/events" });
@@ -470,7 +530,12 @@ function PreviewContent({
   // Cap hover scrub so stuck-open multi-hour segments don't break the player.
   // Short intrusion segments need a minimum window or VideoPreview is empty.
   const MIN_HOVER =
-    review.severity === "intrusion" || review.severity === "loitering" ? 20 : 0;
+    review.severity === "intrusion" ||
+    review.severity === "loitering" ||
+    review.severity === "abandoned" ||
+    review.severity === "theft"
+      ? 20
+      : 0;
   const hoverEnd = Math.min(
     Math.max(
       review.end_time ?? review.start_time + Math.max(MIN_HOVER, 60),
@@ -485,7 +550,10 @@ function PreviewContent({
   const preferEventClip =
     Boolean(eventId) &&
     (review.severity === "intrusion" ||
-      (review.severity === "loitering" && segmentDuration < 5));
+      ((review.severity === "loitering" ||
+        review.severity === "abandoned" ||
+        review.severity === "theft") &&
+        segmentDuration < 5));
 
   if (relevantPreview && !previewFailed && !preferEventClip) {
     return (
