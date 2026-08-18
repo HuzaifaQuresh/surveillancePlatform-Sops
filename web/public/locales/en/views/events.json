@@ -13,6 +13,7 @@
     "intrusion": "There are no intrusion alerts to review",
     "loitering": "There are no loitering alerts to review",
     "abandoned": "There are no abandoned bag alerts to review",
+    "theft": "There are no theft alerts to review",
     "allAlerts": "There are no security alerts to review"
   },
   "alertSubTabs": {
@@ -20,7 +21,8 @@
     "alert": "Object Alerts",
     "intrusion": "Intrusion",
     "loitering": "Loitering",
-    "abandoned": "Abandoned"
+    "abandoned": "Abandoned",
+    "theft": "Theft"
   },
   "timeline": "Timeline",
   "timeline.aria": "Select timeline",

@@ -1,0 +1,17 @@
+sop_id: SOP-270
+title: Suspicious Package / Abandoned Object
+category: abandoned
+severity: critical
+enabled: false
+module_engine: abandoned
+parameters:
+  unattended_time: 10
+  distance_threshold: 100
+  bag_objects:
+  - backpack
+  - handbag
+  - suitcase
+actions:
+  trigger_alert: true
+  ui_badge_color: '#EF4444'
+  widen_bbox: true

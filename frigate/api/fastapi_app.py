@@ -24,6 +24,8 @@ from frigate.api import (
     notification,
     preview,
     review,
+    sops,
+    theft,
 )
 from frigate.api.auth import get_jwt_secret, limiter, require_admin_by_default
 from frigate.comms.event_metadata_updater import (
@@ -124,6 +126,8 @@ def create_fastapi_app(
     app.include_router(classification.router)
     app.include_router(review.router)
     app.include_router(loitering.router)
+    app.include_router(theft.router)
+    app.include_router(sops.router)
     app.include_router(main_app.router)
     app.include_router(preview.router)
     app.include_router(notification.router)

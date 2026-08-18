@@ -1,0 +1,16 @@
+sop_id: "SOP-378"
+title: "Restricted Stockroom Access"
+category: "access_control"
+severity: "high"
+enabled: false
+module_engine: "face_recognition"
+parameters:
+  objects:
+    - person
+  authorized_roles:
+    - staff
+    - manager
+actions:
+  trigger_alert: true
+  ui_badge_color: "#A855F7"
+  widen_bbox: true

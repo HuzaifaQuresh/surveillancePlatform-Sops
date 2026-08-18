@@ -10,6 +10,8 @@ export function getReviewSeverityColorClass(severity: ReviewSeverity): string {
       return "fill-severity_loitering text-severity_loitering";
     case "abandoned":
       return "fill-severity_abandoned text-severity_abandoned";
+    case "theft":
+      return "fill-severity_theft text-severity_theft";
     case "detection":
       return "fill-severity_detection text-severity_detection";
     case "significant_motion":
@@ -33,6 +35,8 @@ export function mapReviewSeverityToTimelineLevel(severity: string): number {
       return 5;
     case "abandoned":
       return 6;
+    case "theft":
+      return 7;
     default:
       return 0;
   }

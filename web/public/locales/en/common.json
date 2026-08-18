@@ -245,6 +245,7 @@
     "intrusion": "Intrusion",
     "loitering": "Loitering",
     "abandoned": "Abandoned",
+    "theft": "Theft",
     "user": {
       "title": "User",
       "account": "Account",

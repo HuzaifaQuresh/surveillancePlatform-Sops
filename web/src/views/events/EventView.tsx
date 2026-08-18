@@ -35,7 +35,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { isDesktop, isMobile, isMobileOnly } from "react-device-detect";
 import { LuFolderCheck, LuFolderX } from "react-icons/lu";
-import { MdCircle } from "react-icons/md";
+import { MdCircle, MdOutlineShoppingBag, MdAccessTime, MdSecurity, MdWork } from "react-icons/md";
 import useSWR from "swr";
 import MotionReviewTimeline from "@/components/timeline/MotionReviewTimeline";
 import { Button } from "@/components/ui/button";
@@ -79,12 +79,7 @@ type EventViewProps = {
   updateFilter: (filter: ReviewFilter) => void;
 };
 
-const ALERT_FAMILY: ReviewSeverity[] = [
-  "alert",
-  "intrusion",
-  "loitering",
-  "abandoned",
-];
+const ALERT_FAMILY: ReviewSeverity[] = ["alert", "intrusion", "loitering", "abandoned", "theft"];
 
 function routeForSeverity(severity: ReviewSeverity): string {
   switch (severity) {
@@ -94,6 +89,8 @@ function routeForSeverity(severity: ReviewSeverity): string {
       return "/loitering";
     case "abandoned":
       return "/abandoned";
+    case "theft":
+      return "/theft";
     case "detection":
       return "/review?severity=detection";
     case "significant_motion":
@@ -139,6 +136,7 @@ export default function EventView({
         intrusion: -1,
         loitering: -1,
         abandoned: -1,
+        theft: -1,
       };
     }
 
@@ -159,6 +157,7 @@ export default function EventView({
         intrusion: 0,
         loitering: 0,
         abandoned: 0,
+        theft: 0,
       };
     }
 
@@ -169,6 +168,7 @@ export default function EventView({
         intrusion: summary.total_intrusion ?? 0,
         loitering: summary.total_loitering ?? 0,
         abandoned: summary.total_abandoned ?? 0,
+        theft: summary.total_theft ?? 0,
         significant_motion: 0,
       };
     } else {
@@ -182,6 +182,7 @@ export default function EventView({
           (summary.total_loitering ?? 0) - (summary.reviewed_loitering ?? 0),
         abandoned:
           (summary.total_abandoned ?? 0) - (summary.reviewed_abandoned ?? 0),
+        theft: (summary.total_theft ?? 0) - (summary.reviewed_theft ?? 0),
         significant_motion: 0,
       };
     }
@@ -222,13 +223,14 @@ export default function EventView({
           camera: review.camera,
           startTime: effectiveStartTime - REVIEW_PADDING,
           severity: review.severity,
-          // Intrusion / loitering always open the detail story so results
+          // Intrusion / loitering / abandoned / theft always open the detail story so results
           // stay lane-specific instead of a mixed generic timeline.
           timelineType:
             detail ||
             review.severity === "intrusion" ||
             review.severity === "loitering" ||
-            review.severity === "abandoned"
+            review.severity === "abandoned" ||
+            review.severity === "theft"
               ? "detail"
               : undefined,
         });
@@ -372,183 +374,105 @@ export default function EventView({
         {isMobile && (
           <Logo className="absolute inset-x-1/2 h-8 -translate-x-1/2" />
         )}
-        <ToggleGroup
-          className="*:rounded-md *:px-3 *:py-4"
-          type="single"
-          size="sm"
-          value={severityToggle}
-          onValueChange={(value: ReviewSeverity) =>
-            value ? setSeverityToggle(value) : null
-          } // don't allow the severity to be unselected
-        >
-          <ToggleGroupItem
-            className={cn(severityToggle != "alert" && "text-muted-foreground")}
-            value="alert"
-            aria-label={t("alertSubTabs.alert")}
+        {["intrusion", "loitering", "abandoned", "theft"].includes(severity) ? (
+          <div className="text-lg font-semibold capitalize px-2 flex items-center gap-2">
+            {severity === "theft" && <MdOutlineShoppingBag className="text-severity_theft size-5" />}
+            {severity === "loitering" && <MdAccessTime className="text-severity_loitering size-5" />}
+            {severity === "intrusion" && <MdSecurity className="text-severity_intrusion size-5" />}
+            {severity === "abandoned" && <MdWork className="text-severity_abandoned size-5" />}
+            {t(`alertSubTabs.${severity}`, severity)}
+            {reviewCounts[severity] > -1 && (
+              <span className="text-sm font-normal text-muted-foreground">
+                ∙ {reviewCounts[severity]}
+              </span>
+            )}
+          </div>
+        ) : (
+          <ToggleGroup
+            className="*:rounded-md *:px-3 *:py-4"
+            type="single"
+            size="sm"
+            value={severityToggle}
+            onValueChange={(value: ReviewSeverity) =>
+              value ? setSeverityToggle(value) : null
+            } // don't allow the severity to be unselected
           >
-            <div
-              className={cn(
-                "flex size-6 items-center justify-center rounded text-severity_alert sm:hidden",
-                severityToggle == "alert" ? "font-semibold" : "font-medium",
-              )}
+            <ToggleGroupItem
+              className={cn(severityToggle != "alert" && "text-muted-foreground")}
+              value="alert"
+              aria-label={t("alertSubTabs.alert")}
             >
-              {reviewCounts.alert > -1 ? (
-                reviewCounts.alert
-              ) : (
-                <ActivityIndicator className="size-4" />
-              )}
-            </div>
-            <div className="hidden items-center sm:flex">
-              <MdCircle className="size-2 text-severity_alert md:mr-[10px]" />
-              <div className="hidden md:flex md:flex-row md:items-center">
-                {t("alertSubTabs.alert")}
+              <div
+                className={cn(
+                  "flex size-6 items-center justify-center rounded text-severity_alert sm:hidden",
+                  severityToggle == "alert" ? "font-semibold" : "font-medium",
+                )}
+              >
                 {reviewCounts.alert > -1 ? (
-                  ` ∙ ${reviewCounts.alert}`
+                  reviewCounts.alert
                 ) : (
-                  <ActivityIndicator className="ml-2 size-4" />
+                  <ActivityIndicator className="size-4" />
                 )}
               </div>
-            </div>
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            className={cn(
-              severityToggle != "intrusion" && "text-muted-foreground",
-            )}
-            value="intrusion"
-            aria-label={t("alertSubTabs.intrusion")}
-          >
-            <div
-              className={cn(
-                "flex size-6 items-center justify-center rounded text-severity_intrusion sm:hidden",
-                severityToggle == "intrusion" ? "font-semibold" : "font-medium",
-              )}
-            >
-              {reviewCounts.intrusion > -1 ? (
-                reviewCounts.intrusion
-              ) : (
-                <ActivityIndicator className="size-4" />
-              )}
-            </div>
-            <div className="hidden items-center sm:flex">
-              <MdCircle className="size-2 text-severity_intrusion md:mr-[10px]" />
-              <div className="hidden md:flex md:flex-row md:items-center">
-                {t("alertSubTabs.intrusion")}
-                {reviewCounts.intrusion > -1 ? (
-                  ` ∙ ${reviewCounts.intrusion}`
-                ) : (
-                  <ActivityIndicator className="ml-2 size-4" />
-                )}
+              <div className="hidden items-center sm:flex">
+                <MdCircle className="size-2 text-severity_alert md:mr-[10px]" />
+                <div className="hidden md:flex md:flex-row md:items-center">
+                  {t("alertSubTabs.alert")}
+                  {reviewCounts.alert > -1 ? (
+                    ` ∙ ${reviewCounts.alert}`
+                  ) : (
+                    <ActivityIndicator className="ml-2 size-4" />
+                  )}
+                </div>
               </div>
-            </div>
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            className={cn(
-              severityToggle != "loitering" && "text-muted-foreground",
-            )}
-            value="loitering"
-            aria-label={t("alertSubTabs.loitering")}
-          >
-            <div
+            </ToggleGroupItem>
+            <ToggleGroupItem
               className={cn(
-                "flex size-6 items-center justify-center rounded text-severity_loitering sm:hidden",
-                severityToggle == "loitering" ? "font-semibold" : "font-medium",
+                severityToggle != "detection" && "text-muted-foreground",
               )}
+              value="detection"
+              aria-label={t("detections")}
             >
-              {reviewCounts.loitering > -1 ? (
-                reviewCounts.loitering
-              ) : (
-                <ActivityIndicator className="size-4" />
-              )}
-            </div>
-            <div className="hidden items-center sm:flex">
-              <MdCircle className="size-2 text-severity_loitering md:mr-[10px]" />
-              <div className="hidden md:flex md:flex-row md:items-center">
-                {t("alertSubTabs.loitering")}
-                {reviewCounts.loitering > -1 ? (
-                  ` ∙ ${reviewCounts.loitering}`
-                ) : (
-                  <ActivityIndicator className="ml-2 size-4" />
+              <div
+                className={cn(
+                  "flex size-6 items-center justify-center rounded text-severity_detection sm:hidden",
+                  severityToggle == "detection" ? "font-semibold" : "font-medium",
                 )}
-              </div>
-            </div>
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            className={cn(
-              severityToggle != "abandoned" && "text-muted-foreground",
-            )}
-            value="abandoned"
-            aria-label={t("alertSubTabs.abandoned")}
-          >
-            <div
-              className={cn(
-                "flex size-6 items-center justify-center rounded text-severity_abandoned sm:hidden",
-                severityToggle == "abandoned" ? "font-semibold" : "font-medium",
-              )}
-            >
-              {reviewCounts.abandoned > -1 ? (
-                reviewCounts.abandoned
-              ) : (
-                <ActivityIndicator className="size-4" />
-              )}
-            </div>
-            <div className="hidden items-center sm:flex">
-              <MdCircle className="size-2 text-severity_abandoned md:mr-[10px]" />
-              <div className="hidden md:flex md:flex-row md:items-center">
-                {t("alertSubTabs.abandoned")}
-                {reviewCounts.abandoned > -1 ? (
-                  ` ∙ ${reviewCounts.abandoned}`
-                ) : (
-                  <ActivityIndicator className="ml-2 size-4" />
-                )}
-              </div>
-            </div>
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            className={cn(
-              severityToggle != "detection" && "text-muted-foreground",
-            )}
-            value="detection"
-            aria-label={t("detections")}
-          >
-            <div
-              className={cn(
-                "flex size-6 items-center justify-center rounded text-severity_detection sm:hidden",
-                severityToggle == "detection" ? "font-semibold" : "font-medium",
-              )}
-            >
-              {reviewCounts.detection > -1 ? (
-                reviewCounts.detection
-              ) : (
-                <ActivityIndicator className="size-4" />
-              )}
-            </div>
-            <div className="hidden items-center sm:flex">
-              <MdCircle className="size-2 text-severity_detection md:mr-[10px]" />
-              <div className="hidden md:flex md:flex-row md:items-center">
-                {t("detections")}
+              >
                 {reviewCounts.detection > -1 ? (
-                  ` ∙ ${reviewCounts.detection}`
+                  reviewCounts.detection
                 ) : (
-                  <ActivityIndicator className="ml-2 size-4" />
+                  <ActivityIndicator className="size-4" />
                 )}
               </div>
-            </div>
-          </ToggleGroupItem>
-          <ToggleGroupItem
-            className={cn(
-              "rounded-lg px-3 py-4",
-              severityToggle != "significant_motion" && "text-muted-foreground",
-            )}
-            value="significant_motion"
-            aria-label={t("motion.label")}
-          >
-            <GiSoundWaves className="size-6 rotate-90 text-severity_significant_motion sm:hidden" />
-            <div className="hidden items-center sm:flex">
-              <MdCircle className="size-2 text-severity_significant_motion md:mr-[10px]" />
-              <div className="hidden md:block">{t("motion.label")}</div>
-            </div>
-          </ToggleGroupItem>
-        </ToggleGroup>
+              <div className="hidden items-center sm:flex">
+                <MdCircle className="size-2 text-severity_detection md:mr-[10px]" />
+                <div className="hidden md:flex md:flex-row md:items-center">
+                  {t("detections")}
+                  {reviewCounts.detection > -1 ? (
+                    ` ∙ ${reviewCounts.detection}`
+                  ) : (
+                    <ActivityIndicator className="ml-2 size-4" />
+                  )}
+                </div>
+              </div>
+            </ToggleGroupItem>
+            <ToggleGroupItem
+              className={cn(
+                "rounded-lg px-3 py-4",
+                severityToggle != "significant_motion" && "text-muted-foreground",
+              )}
+              value="significant_motion"
+              aria-label={t("motion.label")}
+            >
+              <GiSoundWaves className="size-6 rotate-90 text-severity_significant_motion sm:hidden" />
+              <div className="hidden items-center sm:flex">
+                <MdCircle className="size-2 text-severity_significant_motion md:mr-[10px]" />
+                <div className="hidden md:block">{t("motion.label")}</div>
+              </div>
+            </ToggleGroupItem>
+          </ToggleGroup>
+        )}
 
         {selectedReviews.length <= 0 ? (
           <ReviewFilterGroup

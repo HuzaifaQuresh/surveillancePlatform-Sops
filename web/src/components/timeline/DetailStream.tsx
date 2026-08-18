@@ -298,7 +298,8 @@ function ReviewGroup({
 }: ReviewGroupProps) {
   const { t } = useTranslation("views/events");
   const [open, setOpen] = useState(false);
-  const { setHighlightZones, setSelectedObjectIds } = useDetailStream();
+  const { setHighlightZones, setSelectedObjectIds, setWidenOverlay } =
+    useDetailStream();
   const start = review.start_time ?? 0;
   // review.start_time is in detect time, convert to record for seeking
   const startRecord = start + annotationOffset / 1000;
@@ -315,22 +316,37 @@ function ReviewGroup({
     if (!isActive) {
       return;
     }
-    if (review.severity === "loitering" || review.severity === "intrusion") {
+    if (
+      review.severity === "loitering" ||
+      review.severity === "intrusion" ||
+      review.severity === "abandoned" ||
+      review.severity === "theft"
+    ) {
       const zone =
         review.data?.metadata?.zone || review.data?.zones?.[0] || undefined;
       setHighlightZones(zone ? [zone] : [...(review.data?.zones ?? [])]);
+      setWidenOverlay(Boolean(review.data?.metadata?.widen_bbox));
       const primaryId =
         review.data?.metadata?.primary_object_id ||
         review.data?.metadata?.loitering_object_ids?.[0] ||
         review.data?.metadata?.intrusion_object_ids?.[0] ||
+        review.data?.metadata?.abandoned_object_ids?.[0] ||
+        review.data?.metadata?.theft_object_ids?.[0] ||
         review.data?.detections?.[0];
       if (primaryId) {
         setSelectedObjectIds([primaryId]);
       }
     } else {
       setHighlightZones([]);
+      setWidenOverlay(false);
     }
-  }, [isActive, review, setHighlightZones, setSelectedObjectIds]);
+  }, [
+    isActive,
+    review,
+    setHighlightZones,
+    setSelectedObjectIds,
+    setWidenOverlay,
+  ]);
 
   const displayTime = formatUnixTimestampToDateTime(start, {
     timezone: config.ui.timezone,
@@ -346,7 +362,7 @@ function ReviewGroup({
 
   const { data: fetchedEvents, isValidating } = useSWR<Event[]>(
     shouldFetchEvents
-      ? ["event_ids", { ids: review.data.detections.join(",") }]
+      ? ["event_ids", { ids: review.data?.detections?.join(",") ?? "" }]
       : null,
   );
 
@@ -361,11 +377,27 @@ function ReviewGroup({
     const intrusionIds = new Set(meta?.intrusion_object_ids ?? []);
     const primaryObjectId = meta?.primary_object_id;
 
-    // Industrial loitering / intrusion: sticky subject only — never passersby.
-    if (review.severity === "loitering" || review.severity === "intrusion") {
+    // Industrial loitering / intrusion / abandoned / theft: sticky subject only — never passersby.
+    if (
+      review.severity === "loitering" ||
+      review.severity === "intrusion" ||
+      review.severity === "abandoned" ||
+      review.severity === "theft"
+    ) {
       let candidates = fetchedEvents;
-      const stickyIds =
-        review.severity === "loitering" ? loiteringIds : intrusionIds;
+      const stickyIds = new Set<string>();
+      if (review.severity === "loitering") {
+        (meta?.loitering_object_ids ?? []).forEach((id) => stickyIds.add(id));
+      } else if (review.severity === "intrusion") {
+        (meta?.intrusion_object_ids ?? []).forEach((id) => stickyIds.add(id));
+      } else if (review.severity === "abandoned") {
+        (meta?.abandoned_object_ids ?? []).forEach((id) => stickyIds.add(id));
+      } else if (review.severity === "theft") {
+        (meta?.theft_object_ids ?? []).forEach((id) => stickyIds.add(id));
+      }
+      if (primaryObjectId) {
+        stickyIds.add(primaryObjectId);
+      }
 
       if (stickyIds.size > 0) {
         candidates = candidates.filter((e) => stickyIds.has(e.id));
@@ -423,7 +455,10 @@ function ReviewGroup({
   const rawIconLabels: string[] = [
     ...(fetchedEvents
       ? (
-          review.severity === "loitering" || review.severity === "intrusion"
+          review.severity === "loitering" ||
+          review.severity === "intrusion" ||
+          review.severity === "abandoned" ||
+          review.severity === "theft"
             ? sortedEvents
             : fetchedEvents
         ).map((e) => (e.sub_label ? e.label + "-verified" : e.label))
@@ -446,7 +481,12 @@ function ReviewGroup({
     const detectionsCount =
       review.data?.detections?.length ?? (review.data?.objects ?? []).length;
     let objectCount = fetchedEvents ? fetchedEvents.length : detectionsCount;
-    if (review.severity === "loitering" || review.severity === "intrusion") {
+    if (
+      review.severity === "loitering" ||
+      review.severity === "intrusion" ||
+      review.severity === "abandoned" ||
+      review.severity === "theft"
+    ) {
       objectCount = sortedEvents.length || (fetchedEvents ? 0 : Math.min(objectCount, 1));
     }
 
@@ -455,6 +495,9 @@ function ReviewGroup({
 
   const loiteringMeta = review.severity === "loitering" ? review.data?.metadata : null;
   const intrusionMeta = review.severity === "intrusion" ? review.data?.metadata : null;
+  const abandonedMeta = review.severity === "abandoned" ? review.data?.metadata : null;
+  const theftMeta = review.severity === "theft" ? review.data?.metadata : null;
+  const sopMeta = review.data?.metadata?.sop_id ? review.data.metadata : null;
 
   const reviewDuration = useMemo(
     () =>
@@ -495,7 +538,11 @@ function ReviewGroup({
                   ? "fill-severity_intrusion text-severity_intrusion"
                   : review.severity == "loitering"
                     ? "fill-severity_loitering text-severity_loitering"
-                    : "fill-severity_detection text-severity_detection",
+                    : review.severity == "abandoned"
+                      ? "fill-severity_abandoned text-severity_abandoned"
+                      : review.severity == "theft"
+                        ? "fill-severity_theft text-severity_theft"
+                        : "fill-severity_detection text-severity_detection",
             )}
           />
         </div>
@@ -515,10 +562,10 @@ function ReviewGroup({
               </div>
             </div>
             <div className="flex flex-col gap-0.5">
-              {review.data.metadata?.title && (
+              {review.data?.metadata?.title && (
                 <div className="mb-1 flex min-w-0 items-center gap-1 text-sm text-primary-variant">
                   <MdAutoAwesome className="size-3 shrink-0" />
-                  <span className="truncate">{review.data.metadata.title}</span>
+                  <span className="truncate">{review.data?.metadata?.title}</span>
                 </div>
               )}
               {loiteringMeta && (
@@ -553,6 +600,68 @@ function ReviewGroup({
                   {(intrusionMeta.zone || review.data?.zones?.[0]) && (
                     <span className="rounded bg-secondary-highlight px-1.5 py-0.5 text-primary-variant">
                       {intrusionMeta.zone || review.data?.zones?.[0]}
+                    </span>
+                  )}
+                </div>
+              )}
+              {abandonedMeta && (
+                <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="rounded bg-red-500/20 px-1.5 py-0.5 font-medium uppercase text-red-700 dark:text-red-300">
+                    abandoned
+                  </span>
+                  {(abandonedMeta.zone || review.data?.zones?.[0]) && (
+                    <span className="rounded bg-secondary-highlight px-1.5 py-0.5 text-primary-variant">
+                      {abandonedMeta.zone || review.data?.zones?.[0]}
+                    </span>
+                  )}
+                  {abandonedMeta.alone_seconds != null && (
+                    <span className="text-primary-variant">
+                      alone {Math.round(Number(abandonedMeta.alone_seconds))}s
+                    </span>
+                  )}
+                </div>
+              )}
+              {theftMeta && (
+                <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-medium uppercase text-emerald-700 dark:text-emerald-300">
+                    theft
+                  </span>
+                  {theftMeta.alert_level && (
+                    <span className="rounded bg-emerald-500/20 px-1.5 py-0.5 font-medium uppercase text-emerald-700 dark:text-emerald-300">
+                      {theftMeta.alert_level}
+                    </span>
+                  )}
+                  {(theftMeta.zone || review.data?.zones?.[0]) && (
+                    <span className="rounded bg-secondary-highlight px-1.5 py-0.5 text-primary-variant">
+                      {theftMeta.zone || review.data?.zones?.[0]}
+                    </span>
+                  )}
+                  {theftMeta.risk_score != null && (
+                    <span className="text-primary-variant">
+                      risk {Math.round(Number(theftMeta.risk_score) * 100)}%
+                    </span>
+                  )}
+                  {theftMeta.asset_label && (
+                    <span className="text-primary-variant">
+                      asset: {theftMeta.asset_label}
+                    </span>
+                  )}
+                </div>
+              )}
+              {sopMeta && (
+                <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span
+                    className="rounded px-1.5 py-0.5 font-medium uppercase text-white"
+                    style={{
+                      backgroundColor:
+                        sopMeta.ui_badge_color || "rgb(239, 68, 68)",
+                    }}
+                  >
+                    {sopMeta.sop_id}
+                  </span>
+                  {sopMeta.sop_title && (
+                    <span className="text-primary-variant">
+                      {sopMeta.sop_title}
                     </span>
                   )}
                 </div>
@@ -612,9 +721,9 @@ function ReviewGroup({
               );
             })
           )}
-          {review.data.audio && review.data.audio.length > 0 && (
+          {review.data?.audio && review.data?.audio.length > 0 && (
             <div className="space-y-1">
-              {review.data.audio.map((audioLabel) => (
+              {review.data?.audio.map((audioLabel) => (
                 <div
                   key={audioLabel}
                   className="rounded-md bg-secondary p-2 outline outline-[3px] -outline-offset-[2.8px] outline-transparent duration-500"
@@ -711,9 +820,9 @@ function EventList({
     if (review.severity === "loitering") {
       const zones =
         review.data?.zones?.length > 0
-          ? review.data.zones
+          ? review.data?.zones
           : review.data?.metadata?.zone
-            ? [review.data.metadata.zone]
+            ? [review.data?.metadata?.zone]
             : [];
 
       const dwellSeconds = Math.max(
@@ -828,9 +937,9 @@ function EventList({
     if (review.severity === "intrusion") {
       const zones =
         review.data?.zones?.length > 0
-          ? review.data.zones
+          ? review.data?.zones
           : review.data?.metadata?.zone
-            ? [review.data.metadata.zone]
+            ? [review.data?.metadata?.zone]
             : [];
 
       const pickForZones = (rows: TrackingDetailsSequence[]) => {
@@ -1321,9 +1430,9 @@ function ObjectTimeline({
     if (review.severity === "intrusion") {
       const zones =
         review.data?.zones?.length > 0
-          ? review.data.zones
+          ? review.data?.zones
           : review.data?.metadata?.zone
-            ? [review.data.metadata.zone]
+            ? [review.data?.metadata?.zone]
             : [];
       const pickForZones = (rows: TrackingDetailsSequence[]) => {
         if (!rows.length) return undefined;

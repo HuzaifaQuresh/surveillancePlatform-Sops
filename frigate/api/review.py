@@ -323,6 +323,19 @@ async def review_summary(
                     None,
                     [
                         (
+                            (ReviewSegment.severity == SeverityEnum.theft)
+                            & (UserReviewStatus.has_been_reviewed == True),
+                            1,
+                        )
+                    ],
+                    0,
+                )
+            ).alias("reviewed_theft"),
+            fn.SUM(
+                Case(
+                    None,
+                    [
+                        (
                             (ReviewSegment.severity == SeverityEnum.alert),
                             1,
                         )
@@ -378,6 +391,18 @@ async def review_summary(
                     0,
                 )
             ).alias("total_abandoned"),
+            fn.SUM(
+                Case(
+                    None,
+                    [
+                        (
+                            (ReviewSegment.severity == SeverityEnum.theft),
+                            1,
+                        )
+                    ],
+                    0,
+                )
+            ).alias("total_theft"),
         )
         .left_outer_join(
             UserReviewStatus,
@@ -538,6 +563,19 @@ async def review_summary(
                         None,
                         [
                             (
+                                (ReviewSegment.severity == SeverityEnum.theft)
+                                & (UserReviewStatus.has_been_reviewed == True),
+                                1,
+                            )
+                        ],
+                        0,
+                    )
+                ).alias("reviewed_theft"),
+                fn.SUM(
+                    Case(
+                        None,
+                        [
+                            (
                                 (ReviewSegment.severity == SeverityEnum.alert),
                                 1,
                             )
@@ -593,6 +631,18 @@ async def review_summary(
                         0,
                     )
                 ).alias("total_abandoned"),
+                fn.SUM(
+                    Case(
+                        None,
+                        [
+                            (
+                                (ReviewSegment.severity == SeverityEnum.theft),
+                                1,
+                            )
+                        ],
+                        0,
+                    )
+                ).alias("total_theft"),
             )
             .left_outer_join(
                 UserReviewStatus,
@@ -617,12 +667,14 @@ async def review_summary(
                 data[day_key]["reviewed_detection"] += e["reviewed_detection"] or 0
                 data[day_key]["reviewed_intrusion"] += e["reviewed_intrusion"] or 0
                 data[day_key]["reviewed_loitering"] += e["reviewed_loitering"] or 0
-                data[day_key]["reviewed_abandoned"] += e["reviewed_abandoned"] or 0
+                data[day_key]["reviewed_abandoned"] += e.get("reviewed_abandoned") or 0
+                data[day_key]["reviewed_theft"] += e.get("reviewed_theft") or 0
                 data[day_key]["total_alert"] += e["total_alert"] or 0
                 data[day_key]["total_detection"] += e["total_detection"] or 0
                 data[day_key]["total_intrusion"] += e["total_intrusion"] or 0
                 data[day_key]["total_loitering"] += e["total_loitering"] or 0
-                data[day_key]["total_abandoned"] += e["total_abandoned"] or 0
+                data[day_key]["total_abandoned"] += e.get("total_abandoned") or 0
+                data[day_key]["total_theft"] += e.get("total_theft") or 0
             else:
                 data[day_key] = e
 

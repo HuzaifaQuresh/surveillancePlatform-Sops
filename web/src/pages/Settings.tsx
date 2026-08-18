@@ -42,6 +42,7 @@ import { useInitialCameraState } from "@/api/ws";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { useTranslation } from "react-i18next";
 import TriggerView from "@/views/settings/TriggerView";
+import SopCatalogView from "@/components/sops/SopCatalogView";
 import { CameraNameLabel } from "@/components/camera/FriendlyNameLabel";
 import {
   Sidebar,
@@ -70,6 +71,7 @@ import {
 
 const allSettingsViews = [
   "ui",
+  "sops",
   "enrichments",
   "cameraManagement",
   "cameraReview",
@@ -88,6 +90,10 @@ const settingsGroups = [
   {
     label: "general",
     items: [{ key: "ui", component: UiSettingsView }],
+  },
+  {
+    label: "sops",
+    items: [{ key: "sops", component: SopCatalogView }],
   },
   {
     label: "cameras",

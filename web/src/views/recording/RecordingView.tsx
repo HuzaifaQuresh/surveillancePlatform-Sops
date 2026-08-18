@@ -148,7 +148,8 @@ export function RecordingView({
     if (
       focusSeverity === "loitering" ||
       focusSeverity === "intrusion" ||
-      focusSeverity === "abandoned"
+      focusSeverity === "abandoned" ||
+      focusSeverity === "theft"
     ) {
       return items.filter((item) => item.severity === focusSeverity);
     }
@@ -536,7 +537,7 @@ export function RecordingView({
       // Ultra-short intrusion cards need a wider focus window so event-clip
       // fallback stays wired while the user watches the detail story.
       const minWindow =
-        rev.severity === "intrusion" || rev.severity === "loitering" ? 30 : 0;
+        rev.severity === "intrusion" || rev.severity === "loitering" || rev.severity === "theft" ? 30 : 0;
       const cappedEnd = Math.min(
         Math.max(
           rev.end_time ?? rev.start_time + 120,

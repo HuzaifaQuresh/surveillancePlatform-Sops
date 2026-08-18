@@ -1,0 +1,15 @@
+sop_id: SOP-265
+title: License Plate Capture & Evidence Log
+category: lpr
+severity: info
+enabled: false
+module_engine: lpr
+parameters:
+  objects:
+  - car
+  - truck
+  capture_snapshot: true
+actions:
+  trigger_alert: false
+  ui_badge_color: '#10B981'
+  widen_bbox: false

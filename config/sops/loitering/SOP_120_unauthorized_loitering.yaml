@@ -1,0 +1,15 @@
+sop_id: SOP-120
+title: Unauthorized Loitering / Dwell
+description: Alert after a person stays in a loitering zone longer than policy.
+category: loitering
+severity: elevated
+enabled: true
+module_engine: loitering
+parameters:
+  objects:
+  - person
+  loitering_time: 15
+actions:
+  trigger_alert: true
+  ui_badge_color: '#F59E0B'
+  widen_bbox: false

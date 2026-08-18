@@ -318,6 +318,24 @@ export interface CameraConfig {
         min_bag_score?: number;
         carry_iou?: number;
       };
+      theft?: {
+        enabled: boolean;
+        objects: string[];
+        assets: string[];
+        association_inertia?: number;
+        association_distance_ratio?: number;
+        carry_confirm_seconds?: number;
+        missing_verify_seconds?: number;
+        cooldown_seconds?: number;
+        min_score?: number;
+        zone_weight?: number;
+        min_risk_score?: number;
+        after_hours_boost?: boolean;
+        business_hours_start?: number;
+        business_hours_end?: number;
+        exit_zones?: string[];
+        suppress_zones?: string[];
+      };
       color: number[];
       friendly_name?: string;
     };

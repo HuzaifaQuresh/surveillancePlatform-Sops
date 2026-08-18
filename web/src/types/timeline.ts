@@ -6,6 +6,7 @@ export enum LifecycleClassType {
   LOITERING = "loitering",
   INTRUSION = "intrusion",
   ABANDONED = "abandoned",
+  THEFT = "theft",
   ATTRIBUTE = "attribute",
   ACTIVE = "active",
   STATIONARY = "stationary",

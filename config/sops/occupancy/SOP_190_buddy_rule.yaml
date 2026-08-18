@@ -1,0 +1,14 @@
+sop_id: SOP-190
+title: Minimum Occupancy / Buddy Rule
+category: occupancy
+severity: elevated
+enabled: false
+module_engine: occupancy
+parameters:
+  objects:
+  - person
+  min_limit: 2
+actions:
+  trigger_alert: true
+  ui_badge_color: '#3B82F6'
+  widen_bbox: false

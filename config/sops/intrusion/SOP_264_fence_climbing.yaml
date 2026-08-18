@@ -1,0 +1,15 @@
+sop_id: SOP-264
+title: Fence Climbing Detection
+category: intrusion
+severity: critical
+enabled: false
+module_engine: intrusion
+parameters:
+  objects:
+  - person
+  zone_type: fence_boundary
+  inertia_frames: 2
+actions:
+  trigger_alert: true
+  ui_badge_color: '#EF4444'
+  widen_bbox: true

@@ -37,7 +37,7 @@ export function getLifecycleItemDescription(
     : getTranslatedLabel(rawLabel);
 
   const zones = formatList(
-    lifecycleItem.data.zones_friendly_names ?? lifecycleItem.data.zones,
+    lifecycleItem.data.zones_friendly_names ?? lifecycleItem.data.zones ?? [],
   );
 
   switch (lifecycleItem.class_type) {
@@ -62,6 +62,12 @@ export function getLifecycleItemDescription(
         "abandoned",
         { label, zones },
         `${label} abandoned in ${zones}`,
+      );
+    case "theft":
+      return lifecycleText(
+        "theft",
+        { label, zones },
+        `${label} theft in ${zones}`,
       );
     case "left_zone":
       return lifecycleText("left_zone", { label, zones }, `${label} left`);

@@ -20,6 +20,9 @@ export interface DetailStreamContextType {
   /** Zones always drawn on playback (e.g. active loitering review zone). */
   highlightZones: string[];
   setHighlightZones: React.Dispatch<React.SetStateAction<string[]>>;
+  /** Widen boxes when the active review SOP requests it. */
+  widenOverlay: boolean;
+  setWidenOverlay: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const DetailStreamContext = createContext<DetailStreamContextType | undefined>(
@@ -45,6 +48,7 @@ export function DetailStreamProvider({
     () => initialSelectedObjectIds ?? [],
   );
   const [highlightZones, setHighlightZones] = useState<string[]>([]);
+  const [widenOverlay, setWidenOverlay] = useState(false);
 
   // When the parent provides a new initialSelectedObjectIds (for example
   // when navigating between search results) update the selection so children
@@ -102,6 +106,7 @@ export function DetailStreamProvider({
     if (!isDetailMode) {
       setSelectedObjectIds([]);
       setHighlightZones([]);
+      setWidenOverlay(false);
       prevCameraRef.current = camera;
       return;
     }
@@ -115,6 +120,7 @@ export function DetailStreamProvider({
     ) {
       setSelectedObjectIds([]);
       setHighlightZones([]);
+      setWidenOverlay(false);
     }
 
     prevCameraRef.current = camera;
@@ -131,6 +137,8 @@ export function DetailStreamProvider({
     isDetailMode,
     highlightZones,
     setHighlightZones,
+    widenOverlay,
+    setWidenOverlay,
   };
 
   return (

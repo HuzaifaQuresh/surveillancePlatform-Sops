@@ -108,6 +108,11 @@
     --severity_abandoned_dimmed: hsl(0, 70%, 60%);
     --severity_abandoned_dimmed: 0 70% 60%;
 
+    --severity_theft: hsl(24, 95%, 45%);
+    --severity_theft: 24 95% 45%;
+    --severity_theft_dimmed: hsl(24, 80%, 60%);
+    --severity_theft_dimmed: 24 80% 60%;
+
     --motion_review: hsl(44, 94%, 50%);
     --motion_review: 44 94% 50%;
 

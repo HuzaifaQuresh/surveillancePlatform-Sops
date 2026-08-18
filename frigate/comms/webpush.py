@@ -335,7 +335,7 @@ class WebPushClient(Communicator):
 
         severity = payload["after"]["severity"]
         # Dedicated security severities must notify — not only generic alerts.
-        if severity not in ("alert", "loitering", "intrusion", "abandoned"):
+        if severity not in ("alert", "loitering", "intrusion", "abandoned", "theft"):
             return
 
         camera: str = payload["after"]["camera"]
@@ -412,6 +412,7 @@ class WebPushClient(Communicator):
             objects_label = titlecase(", ".join(sorted_objects).replace("_", " "))
             zones_label = ", ".join(formatted_zone_names) if formatted_zone_names else "a monitored area"
             metadata = payload["after"]["data"].get("metadata") or {}
+            sop_title = metadata.get("sop_title") or metadata.get("sop_id")
 
             if severity == "loitering":
                 level = metadata.get("alert_level", "elevated")
@@ -419,25 +420,49 @@ class WebPushClient(Communicator):
                 dwell_txt = f" ({dwell}s)" if dwell is not None else ""
                 identity = metadata.get("identity")
                 id_txt = f" · {identity}" if identity and identity != "unknown" else ""
-                title = f"Loitering [{level}]{dwell_txt}: {objects_label} in {zones_label}{id_txt}"
+                title = (
+                    sop_title
+                    or f"Loitering [{level}]{dwell_txt}: {objects_label} in {zones_label}{id_txt}"
+                )
                 message = f"Verified loitering on {camera_name}"
                 if identity and identity != "unknown":
                     message = f"{message} · {identity}"
                 if metadata.get("reason_codes"):
                     message = f"{message} · {', '.join(metadata['reason_codes'])}"
             elif severity == "intrusion":
-                title = f"Intrusion: {objects_label} in {zones_label}"
+                title = sop_title or f"Intrusion: {objects_label} in {zones_label}"
                 message = f"Intrusion detected on {camera_name}"
             elif severity == "abandoned":
                 alone = metadata.get("alone_seconds")
                 alone_txt = f" ({alone}s)" if alone is not None else ""
-                title = f"Abandoned bag{alone_txt}: {objects_label} in {zones_label}"
+                title = (
+                    sop_title
+                    or f"Abandoned bag{alone_txt}: {objects_label} in {zones_label}"
+                )
                 message = f"Unattended baggage on {camera_name}"
+                if metadata.get("reason_codes"):
+                    message = f"{message} · {', '.join(metadata['reason_codes'])}"
+            elif severity == "theft":
+                level = metadata.get("alert_level", "elevated")
+                asset = metadata.get("asset_label") or "asset"
+                title = (
+                    sop_title
+                    or f"Theft [{level}]: {asset} from {zones_label}"
+                )
+                message = f"Verified asset removal on {camera_name}"
                 if metadata.get("reason_codes"):
                     message = f"{message} · {', '.join(metadata['reason_codes'])}"
             else:
                 title = f"{objects_label}{' was' if state == 'end' else ''} detected in {zones_label}"
                 message = f"Detected on {camera_name}"
+
+            if sop_title and severity in (
+                "loitering",
+                "intrusion",
+                "abandoned",
+                "theft",
+            ):
+                message = f"{message} · {sop_title}"
 
         if ended:
             logger.debug(
@@ -452,6 +477,8 @@ class WebPushClient(Communicator):
                 direct_url = f"/intrusion?id={reviewId}"
             elif severity == "abandoned":
                 direct_url = f"/abandoned?id={reviewId}"
+            elif severity == "theft":
+                direct_url = f"/theft?id={reviewId}"
             else:
                 direct_url = f"/review?id={reviewId}"
         else:
@@ -463,7 +490,7 @@ class WebPushClient(Communicator):
         # Multi-level urgency: critical loitering/intrusion/abandoned get highest priority
         metadata = payload["after"]["data"].get("metadata") or {}
         alert_level = metadata.get("alert_level")
-        if severity in ("intrusion", "abandoned") or alert_level == "critical":
+        if severity in ("intrusion", "abandoned", "theft") or alert_level == "critical":
             urgency = "high"
         elif alert_level == "info":
             urgency = "low"

@@ -1,0 +1,14 @@
+sop_id: SOP-189
+title: Maximum People in Room/Zone
+category: occupancy
+severity: elevated
+enabled: false
+module_engine: occupancy
+parameters:
+  objects:
+  - person
+  max_limit: 5
+actions:
+  trigger_alert: true
+  ui_badge_color: '#F59E0B'
+  widen_bbox: false

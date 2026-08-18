@@ -89,6 +89,9 @@ def require_admin_by_default():
     EXEMPT_PREFIXES = (
         "/logs/",  # /logs/{service}
         "/review",  # /review, /review/{id}, /review/summary, /review_ids, etc.
+        "/loitering",  # /loitering/stats
+        "/theft",  # /theft/stats
+        "/sops",  # /sops, /sops/{id}/toggle
         "/reviews/",  # /reviews/viewed, /reviews/delete
         "/events/",  # /events/{id}/thumbnail, /events/summary, etc. (camera-scoped)
         "/export/",  # /export/{camera}/start/..., /export/{id}/rename, /export/{id}

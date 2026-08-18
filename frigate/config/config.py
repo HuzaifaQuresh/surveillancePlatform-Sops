@@ -520,6 +520,77 @@ class FrigateConfig(FrigateBaseModel):
                 {"name": name, **merged_config}
             )
 
+            # If theft detection is enabled on any zone, dynamically filter objects.track
+            has_theft = False
+            for zone in (camera_config.zones or {}).values():
+                theft_cfg = getattr(zone, "theft", None)
+                if theft_cfg and theft_cfg.enabled:
+                    has_theft = True
+                    break
+            
+            if has_theft:
+                # Gather all objects we want to keep tracking
+                keep_objects = {"person"}
+                for zone in (camera_config.zones or {}).values():
+                    # Theft config
+                    theft_cfg = getattr(zone, "theft", None)
+                    if theft_cfg and theft_cfg.enabled:
+                        cfg_assets = theft_cfg.assets
+                        if isinstance(cfg_assets, str):
+                            cfg_assets = [cfg_assets]
+                        keep_objects.update(cfg_assets)
+                        
+                        cfg_actors = theft_cfg.objects
+                        if isinstance(cfg_actors, str):
+                            cfg_actors = [cfg_actors]
+                        keep_objects.update(cfg_actors)
+                    
+                    # Intrusion config
+                    intr_cfg = getattr(zone, "intrusion", None)
+                    if intr_cfg and intr_cfg.enabled:
+                        cfg_objs = intr_cfg.objects
+                        if isinstance(cfg_objs, str):
+                            cfg_objs = [cfg_objs]
+                        keep_objects.update(cfg_objs)
+                    
+                    # Loitering config
+                    loit_cfg = getattr(zone, "loitering", None)
+                    if loit_cfg and loit_cfg.enabled:
+                        cfg_objs = loit_cfg.objects
+                        if isinstance(cfg_objs, str):
+                            cfg_objs = [cfg_objs]
+                        keep_objects.update(cfg_objs)
+
+                    # Abandoned config
+                    abandoned_cfg = getattr(zone, "abandoned", None)
+                    if abandoned_cfg and abandoned_cfg.enabled:
+                        cfg_assets = getattr(abandoned_cfg, "assets", [])
+                        if isinstance(cfg_assets, str):
+                            cfg_assets = [cfg_assets]
+                        keep_objects.update(cfg_assets)
+                        
+                        cfg_objs = getattr(abandoned_cfg, "objects", [])
+                        if isinstance(cfg_objs, str):
+                            cfg_objs = [cfg_objs]
+                        keep_objects.update(cfg_objs)
+
+                camera_config.objects.track = list(keep_objects)
+
+                # Also filter zone.objects and zone's behavior objects to prevent validation errors in verify_zone_objects_are_tracked
+                for zone in (camera_config.zones or {}).values():
+                    if zone.objects:
+                        zone.objects = [obj for obj in zone.objects if obj in keep_objects]
+                    if getattr(zone, "intrusion", None) and getattr(zone.intrusion, "objects", None):
+                        intr_objs = zone.intrusion.objects
+                        if isinstance(intr_objs, str):
+                            intr_objs = [intr_objs]
+                        zone.intrusion.objects = [obj for obj in intr_objs if obj in keep_objects]
+                    if getattr(zone, "loitering", None) and getattr(zone.loitering, "objects", None):
+                        loit_objs = zone.loitering.objects
+                        if isinstance(loit_objs, str):
+                            loit_objs = [loit_objs]
+                        zone.loitering.objects = [obj for obj in loit_objs if obj in keep_objects]
+
             if camera_config.ffmpeg.hwaccel_args == "auto":
                 camera_config.ffmpeg.hwaccel_args = self.ffmpeg.hwaccel_args
 

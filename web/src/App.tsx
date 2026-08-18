@@ -100,6 +100,10 @@ function DefaultAppView() {
                 path="/abandoned"
                 element={<Events defaultSeverity="abandoned" />}
               />
+              <Route
+                path="/theft"
+                element={<Events defaultSeverity="theft" />}
+              />
               <Route path="/explore" element={<Explore />} />
               <Route path="/export" element={<Exports />} />
               <Route path="/settings" element={<Settings />} />

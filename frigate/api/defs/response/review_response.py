@@ -22,10 +22,14 @@ class Last24HoursReview(BaseModel):
     reviewed_detection: int
     reviewed_intrusion: int = 0
     reviewed_loitering: int = 0
+    reviewed_abandoned: int = 0
+    reviewed_theft: int = 0
     total_alert: int
     total_detection: int
     total_intrusion: int = 0
     total_loitering: int = 0
+    total_abandoned: int = 0
+    total_theft: int = 0
 
 
 class DayReview(BaseModel):
@@ -34,10 +38,14 @@ class DayReview(BaseModel):
     reviewed_detection: int
     reviewed_intrusion: int = 0
     reviewed_loitering: int = 0
+    reviewed_abandoned: int = 0
+    reviewed_theft: int = 0
     total_alert: int
     total_detection: int
     total_intrusion: int = 0
     total_loitering: int = 0
+    total_abandoned: int = 0
+    total_theft: int = 0
 
 
 class ReviewSummaryResponse(BaseModel):
