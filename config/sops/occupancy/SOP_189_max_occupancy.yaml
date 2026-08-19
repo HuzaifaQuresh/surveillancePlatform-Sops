@@ -2,7 +2,7 @@ sop_id: SOP-189
 title: Maximum People in Room/Zone
 category: occupancy
 severity: elevated
-enabled: false
+enabled: true
 module_engine: occupancy
 parameters:
   objects:

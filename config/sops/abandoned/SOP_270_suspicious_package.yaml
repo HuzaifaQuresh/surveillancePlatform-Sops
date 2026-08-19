@@ -2,7 +2,7 @@ sop_id: SOP-270
 title: Suspicious Package / Abandoned Object
 category: abandoned
 severity: critical
-enabled: false
+enabled: true
 module_engine: abandoned
 parameters:
   unattended_time: 10

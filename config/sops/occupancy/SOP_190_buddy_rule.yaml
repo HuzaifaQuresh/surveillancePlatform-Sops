@@ -2,7 +2,7 @@ sop_id: SOP-190
 title: Minimum Occupancy / Buddy Rule
 category: occupancy
 severity: elevated
-enabled: false
+enabled: true
 module_engine: occupancy
 parameters:
   objects:

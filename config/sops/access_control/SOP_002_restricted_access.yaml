@@ -2,7 +2,7 @@ sop_id: "SOP-002"
 title: "Authorized Employees Only in Restricted Zone"
 category: "access_control"
 severity: "critical"
-enabled: false
+enabled: true
 module_engine: "face_recognition"
 parameters:
   objects:

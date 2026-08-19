@@ -153,24 +153,36 @@ class TheftEngine:
                 if theft_cfg is None or not theft_cfg.enabled:
                     continue
 
-                actors = list(theft_cfg.objects or ["person"])
-                assets = list(theft_cfg.assets or [])
+                try:
+                    from frigate.behavior.sop_router import get_sop_router
+
+                    sop_params = get_sop_router().get_effective_parameters(
+                        "theft", camera, zone_name
+                    )
+                except Exception:
+                    sop_params = {}
+
+                actors = list(
+                    sop_params.get("objects") or theft_cfg.objects or ["person"]
+                )
+                assets = list(sop_params.get("assets") or theft_cfg.assets or [])
                 if not assets:
                     continue
 
+                min_score = float(sop_params.get("min_score", theft_cfg.min_score))
                 persons = [
                     o
                     for o in objects
                     if o.get("label") in actors
                     and not o.get("false_positive")
-                    and _score(o) >= float(theft_cfg.min_score)
+                    and _score(o) >= min_score
                 ]
                 asset_objs = [
                     o
                     for o in objects
                     if o.get("label") in assets
                     and not o.get("false_positive")
-                    and _score(o) >= float(theft_cfg.min_score)
+                    and _score(o) >= min_score
                 ]
 
                 # Inventory: remember assets currently inside the home zone.
@@ -187,7 +199,33 @@ class TheftEngine:
                             )
                         )
 
-                max_dist = float(theft_cfg.association_distance_ratio) * frame_diag
+                assoc_ratio = float(
+                    sop_params.get(
+                        "association_distance_ratio",
+                        theft_cfg.association_distance_ratio,
+                    )
+                )
+                max_dist = assoc_ratio * frame_diag
+                association_inertia = int(
+                    sop_params.get(
+                        "association_inertia", theft_cfg.association_inertia
+                    )
+                )
+                carry_confirm_seconds = float(
+                    sop_params.get(
+                        "carry_confirm_seconds", theft_cfg.carry_confirm_seconds
+                    )
+                )
+                missing_verify_seconds = float(
+                    sop_params.get(
+                        "missing_verify_seconds", theft_cfg.missing_verify_seconds
+                    )
+                )
+                suppress_zones = list(
+                    sop_params.get("suppress_zones")
+                    or theft_cfg.suppress_zones
+                    or []
+                )
                 active_keys: set[str] = set()
 
                 for person in persons:
@@ -196,9 +234,7 @@ class TheftEngine:
                     person_zones = set(person.get("current_zones") or [])
 
                     # Suppress checkout / staff workflows.
-                    if theft_cfg.suppress_zones and (
-                        person_zones & set(theft_cfg.suppress_zones)
-                    ):
+                    if suppress_zones and (person_zones & set(suppress_zones)):
                         continue
 
                     for asset in asset_objs:
@@ -232,7 +268,7 @@ class TheftEngine:
                         # ASSOCIATE
                         if (
                             state.associated_at is None
-                            and state.near_frames >= int(theft_cfg.association_inertia)
+                            and state.near_frames >= association_inertia
                             and (asset_in_home or state.asset_seen_in_home)
                         ):
                             state.associated_at = frame_time
@@ -262,9 +298,13 @@ class TheftEngine:
 
                         # EXIT / MISSING
                         if state.associated_at is not None:
+                            exit_zones = list(
+                                sop_params.get("exit_zones")
+                                or theft_cfg.exit_zones
+                                or []
+                            )
                             in_exit = bool(
-                                theft_cfg.exit_zones
-                                and (person_zones & set(theft_cfg.exit_zones))
+                                exit_zones and (person_zones & set(exit_zones))
                             )
                             left_home = (
                                 state.asset_seen_in_home and not asset_in_home
@@ -272,7 +312,7 @@ class TheftEngine:
                             carrying = (
                                 state.carry_since is not None
                                 and (frame_time - state.carry_since)
-                                >= float(theft_cfg.carry_confirm_seconds)
+                                >= carry_confirm_seconds
                             )
                             if carrying or left_home or in_exit:
                                 if state.missing_since is None:
@@ -288,9 +328,20 @@ class TheftEngine:
                             frame_time,
                             enforce_cooldown=enforce_cooldown,
                             in_exit=bool(
-                                theft_cfg.exit_zones
-                                and (person_zones & set(theft_cfg.exit_zones))
+                                (
+                                    sop_params.get("exit_zones")
+                                    or theft_cfg.exit_zones
+                                )
+                                and (
+                                    person_zones
+                                    & set(
+                                        sop_params.get("exit_zones")
+                                        or theft_cfg.exit_zones
+                                        or []
+                                    )
+                                )
                             ),
+                            sop_params=sop_params,
                         )
                         if verdict.accepted:
                             prev = accepted.get(person["id"])
@@ -327,9 +378,20 @@ class TheftEngine:
                                 frame_time,
                                 enforce_cooldown=enforce_cooldown,
                                 in_exit=bool(
-                                    theft_cfg.exit_zones
-                                    and (person_zones & set(theft_cfg.exit_zones))
+                                    (
+                                        sop_params.get("exit_zones")
+                                        or theft_cfg.exit_zones
+                                    )
+                                    and (
+                                        person_zones
+                                        & set(
+                                            sop_params.get("exit_zones")
+                                            or theft_cfg.exit_zones
+                                            or []
+                                        )
+                                    )
                                 ),
+                                sop_params=sop_params,
                             )
                             if verdict.accepted:
                                 prev = accepted.get(person["id"])
@@ -352,6 +414,7 @@ class TheftEngine:
                         frame_time,
                         enforce_cooldown=enforce_cooldown,
                         in_exit=False,
+                        sop_params=sop_params,
                     )
                     if verdict.accepted:
                         prev = accepted.get(state.person_id)
@@ -393,7 +456,9 @@ class TheftEngine:
         *,
         enforce_cooldown: bool,
         in_exit: bool,
+        sop_params: dict[str, Any] | None = None,
     ) -> TheftVerdict:
+        params = sop_params or {}
         reasons: list[str] = []
         if state.associated_at is not None:
             reasons.append("person_asset_associated")
@@ -404,16 +469,20 @@ class TheftEngine:
         if state.missing_since is not None:
             reasons.append("asset_missing_from_home")
 
+        carry_confirm_seconds = float(
+            params.get("carry_confirm_seconds", theft_cfg.carry_confirm_seconds)
+        )
+        missing_verify_seconds = float(
+            params.get("missing_verify_seconds", theft_cfg.missing_verify_seconds)
+        )
         carry_confirmed = (
             state.carry_since is not None
-            and (frame_time - state.carry_since)
-            >= float(theft_cfg.carry_confirm_seconds)
+            and (frame_time - state.carry_since) >= carry_confirm_seconds
         )
 
         missing_ok = (
             state.missing_since is not None
-            and (frame_time - state.missing_since)
-            >= float(theft_cfg.missing_verify_seconds)
+            and (frame_time - state.missing_since) >= missing_verify_seconds
         )
         
         # Exit zone is valid evidence ONLY if the asset was carried by the person
@@ -425,7 +494,7 @@ class TheftEngine:
         evidence = missing_ok or exit_ok
 
         after_hours = self._is_after_hours(theft_cfg)
-        risk = float(theft_cfg.zone_weight)
+        risk = float(params.get("zone_weight", theft_cfg.zone_weight))
         if state.associated_at is not None:
             risk += 0.15
         if carry_confirmed:
@@ -434,7 +503,10 @@ class TheftEngine:
             risk += 0.25
         if exit_ok:
             risk += 0.2
-        if after_hours and theft_cfg.after_hours_boost:
+        after_hours_boost = bool(
+            params.get("after_hours_boost", theft_cfg.after_hours_boost)
+        )
+        if after_hours and after_hours_boost:
             risk += 0.15
             reasons.append("after_hours")
         risk = min(1.0, risk)
@@ -446,19 +518,21 @@ class TheftEngine:
         else:
             level = "info"
 
+        min_risk = float(params.get("min_risk_score", theft_cfg.min_risk_score))
         accepted = bool(
             state.associated_at is not None
             and (carry_confirmed or missing_ok or asset_left_home)
             and evidence
-            and risk + 1e-6 >= float(theft_cfg.min_risk_score)
+            and risk + 1e-6 >= min_risk
         )
 
         if accepted and enforce_cooldown:
             cd_key = self._cooldown_key(state.camera, state.zone, state.asset_label)
             last = self._last_alert.get(cd_key)
-            if last is not None and (frame_time - last) < float(
-                theft_cfg.cooldown_seconds
-            ):
+            cooldown_seconds = float(
+                params.get("cooldown_seconds", theft_cfg.cooldown_seconds)
+            )
+            if last is not None and (frame_time - last) < cooldown_seconds:
                 accepted = False
                 reasons.append("cooldown")
 

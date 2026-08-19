@@ -197,13 +197,24 @@ class AbandonedEngine:
             )
 
         cfg = zone.abandoned
+        try:
+            from frigate.behavior.sop_router import get_sop_router
+
+            sop_params = get_sop_router().get_effective_parameters(
+                "abandoned", camera_config.name, zone_name
+            )
+        except Exception:
+            sop_params = {}
+
         bag_id = str(bag.get("id") or "")
         bag_label = str(bag.get("label") or "")
         bag_bbox = list(bag.get("box") or [])
         frame_time = float(now if now is not None else bag.get("frame_time") or 0)
         key = self._state_key(camera_config.name, zone_name, bag_id)
 
-        bag_labels = list(cfg.bag_objects or DEFAULT_BAG_LABELS)
+        bag_labels = list(
+            sop_params.get("bag_objects") or cfg.bag_objects or DEFAULT_BAG_LABELS
+        )
         if bag_labels and bag_label not in bag_labels:
             return AbandonedVerdict(
                 accepted=False,
@@ -214,7 +225,10 @@ class AbandonedEngine:
             )
 
         score = float(bag.get("score") or 0.0)
-        if score < float(cfg.min_bag_score):
+        min_bag_score = float(
+            sop_params.get("min_bag_score", cfg.min_bag_score)
+        )
+        if score < min_bag_score:
             self._reset_alone(key)
             return AbandonedVerdict(
                 accepted=False,
@@ -235,11 +249,20 @@ class AbandonedEngine:
 
         width = int(camera_config.detect.width or 1920)
         height = int(camera_config.detect.height or 1080)
-        distance_threshold = self.scaled_distance_threshold(
-            width, height, int(cfg.distance_threshold)
+        base_distance = int(
+            sop_params.get("distance_threshold", cfg.distance_threshold)
         )
-        carry_iou = float(getattr(cfg, "carry_iou", 0.12) or 0.12)
-        person_labels = set(cfg.person_objects or DEFAULT_PERSON_LABELS)
+        distance_threshold = self.scaled_distance_threshold(
+            width, height, base_distance
+        )
+        carry_iou = float(
+            sop_params.get("carry_iou", getattr(cfg, "carry_iou", 0.12) or 0.12)
+        )
+        person_labels = set(
+            sop_params.get("person_objects")
+            or cfg.person_objects
+            or DEFAULT_PERSON_LABELS
+        )
         persons = [
             p
             for p in person_tracks
@@ -281,7 +304,7 @@ class AbandonedEngine:
             )
 
         alone_seconds = self._advance_alone(key, frame_time)
-        required = float(cfg.unattended_time)
+        required = float(sop_params.get("unattended_time", cfg.unattended_time))
         if alone_seconds < required:
             return AbandonedVerdict(
                 accepted=False,
@@ -296,11 +319,14 @@ class AbandonedEngine:
                 reason_codes=["dwell_incomplete"],
             )
 
+        cooldown_seconds = int(
+            sop_params.get("cooldown_seconds", cfg.cooldown_seconds or 0)
+        )
         if enforce_cooldown and self.in_cooldown(
             camera_config.name,
             zone_name,
             bag_id,
-            int(cfg.cooldown_seconds or 0),
+            cooldown_seconds,
             frame_time,
         ):
             return AbandonedVerdict(

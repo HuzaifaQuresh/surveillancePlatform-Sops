@@ -2,7 +2,7 @@ sop_id: SOP-264
 title: Fence Climbing Detection
 category: intrusion
 severity: critical
-enabled: false
+enabled: true
 module_engine: intrusion
 parameters:
   objects:

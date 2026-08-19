@@ -2,7 +2,7 @@ sop_id: "SOP-001"
 title: "Protected Asset Theft Detection"
 category: "theft"
 severity: "critical"
-enabled: false
+enabled: true
 module_engine: "theft"
 parameters:
   assets:

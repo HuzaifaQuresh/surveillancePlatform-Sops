@@ -542,7 +542,19 @@ class ActiveObjects:
                     measured = float(dwell_map.get(zone_name) or 0)
                 except (TypeError, ValueError):
                     measured = 0.0
-                required = float(zone.loitering.loitering_time)
+                try:
+                    from frigate.behavior.sop_router import get_sop_router
+
+                    sop_params = get_sop_router().get_effective_parameters(
+                        "loitering",
+                        getattr(camera_config, "name", "") or "",
+                        zone_name,
+                    )
+                except Exception:
+                    sop_params = {}
+                required = float(
+                    sop_params.get("loitering_time", zone.loitering.loitering_time)
+                )
                 if measured + 0.05 < required:
                     continue
 

@@ -257,6 +257,22 @@ class TrackedObject:
 
             # ---------- INTRUSION ONLY ----------
             if intrusion_enabled:
+                try:
+                    from frigate.behavior.sop_router import get_sop_router
+
+                    sop_params = get_sop_router().get_effective_parameters(
+                        "intrusion",
+                        getattr(self.camera_config, "name", "") or "",
+                        name,
+                    )
+                except Exception:
+                    sop_params = {}
+                intrusion_inertia = int(
+                    sop_params.get(
+                        "inertia",
+                        sop_params.get("inertia_frames", zone.intrusion.inertia),
+                    )
+                )
                 if intrusion_in and (
                     name in self.current_zones or not zone_filtered(self, zone.filters)
                 ):
@@ -297,7 +313,7 @@ class TrackedObject:
                     intrusion_score = self.zone_presence.get(name, 0) + 1
                     if zone.distances and not in_speed_zone:
                         self.zone_presence[name] = intrusion_score
-                    elif intrusion_score >= zone.intrusion.inertia:
+                    elif intrusion_score >= intrusion_inertia:
                         if name not in current_zones:
                             current_zones.append(name)
                         if name not in self.entered_zones:
@@ -317,10 +333,10 @@ class TrackedObject:
                     else:
                         self.zone_intrusion_latched.discard(name)
                         self.zone_intrusion_absent.pop(name, None)
-                    if 0 < self.zone_presence.get(name, 0) < zone.intrusion.inertia:
+                    if 0 < self.zone_presence.get(name, 0) < intrusion_inertia:
                         self.zone_presence[name] = self.zone_presence[name] - 1
                 else:
-                    if 0 < self.zone_presence.get(name, 0) < zone.intrusion.inertia:
+                    if 0 < self.zone_presence.get(name, 0) < intrusion_inertia:
                         self.zone_presence[name] = self.zone_presence[name] - 1
 
             # ---------- LOITERING ONLY ----------

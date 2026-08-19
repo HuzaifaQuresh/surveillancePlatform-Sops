@@ -2,7 +2,7 @@ sop_id: "SOP-378"
 title: "Restricted Stockroom Access"
 category: "access_control"
 severity: "high"
-enabled: false
+enabled: true
 module_engine: "face_recognition"
 parameters:
   objects:

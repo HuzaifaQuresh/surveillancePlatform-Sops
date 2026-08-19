@@ -2,7 +2,7 @@ sop_id: SOP-265
 title: License Plate Capture & Evidence Log
 category: lpr
 severity: info
-enabled: false
+enabled: true
 module_engine: lpr
 parameters:
   objects:

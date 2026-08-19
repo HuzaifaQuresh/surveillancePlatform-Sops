@@ -2,7 +2,7 @@ sop_id: "SOP-513"
 title: "Truck Turnaround Time (Gate-In to Gate-Out)"
 category: "lpr"
 severity: "info"
-enabled: false
+enabled: true
 module_engine: "lpr"
 parameters:
   objects:

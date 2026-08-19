@@ -430,6 +430,42 @@ class SOPRouter:
                 found.append(rule)
         return found
 
+    def get_effective_parameters(
+        self,
+        module: str,
+        camera: str = "",
+        zone: str = "",
+    ) -> dict[str, Any]:
+        """Merge parameters from enabled SOP rules for a behavior module.
+
+        Zone / camera config remains the base; callers overlay these values so
+        SOP YAML thresholds (dwell, inertia, bag lists, etc.) drive runtime.
+        Later matching rules override earlier keys.
+        """
+        self.maybe_reload()
+        merged: dict[str, Any] = {}
+        with self._lock:
+            rules = list(self._rules_for_module(module))
+
+        for rule in rules:
+            if not rule.enabled:
+                continue
+            params = dict(rule.parameters or {})
+            cams = _as_list(params.get("cameras") or params.get("camera"))
+            zones = _as_list(params.get("zones") or params.get("zone"))
+            if cams and camera and camera not in cams:
+                continue
+            if zones and zone and zone not in zones:
+                continue
+            for key, value in params.items():
+                if key in ("cameras", "camera", "zones", "zone") or value is None:
+                    continue
+                merged[key] = value
+        # Prefer latest inertia_frames alias used by intrusion SOP YAML
+        if "inertia_frames" in merged and merged.get("inertia_frames") is not None:
+            merged["inertia"] = merged["inertia_frames"]
+        return merged
+
     def route_module_event(
         self,
         module_engine: str,
