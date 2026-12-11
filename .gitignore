@@ -27,3 +27,5 @@ AOD/**/*.pt
 AOD/yolov8s.pt
 AOD/deep_sort.zip
 AOD/img.png
+.env
+.env.notifications
